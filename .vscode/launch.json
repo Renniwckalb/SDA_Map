@@ -6,8 +6,8 @@
       "type": "lldb",
       "request": "launch",
       "args": [],
-      "cwd": "/Users/emna/Desktop/S2/sda/projet",
-      "program": "/Users/emna/Desktop/S2/sda/projet/build/Debug/outDebug"
+      "cwd": "/Users/emna/Desktop/S2/sda/projet/src",
+      "program": "/Users/emna/Desktop/S2/sda/projet/src/build/Debug/outDebug"
     }
   ]
 }

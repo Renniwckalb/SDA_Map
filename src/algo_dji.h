@@ -1,11 +1,13 @@
 #ifndef _djikstra_H
 #define _djikstra_H
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
 #include <math.h> //POUR INFINITY
+#include <time.h> //pour faire les benchmarks
 #include "node.h"
-
+#include "tab.h"
 
 //graph: structure jsp comment expliquer autrement;
 node** graph;
@@ -13,7 +15,7 @@ node** graph;
 //0 : non visité / 1: visité
 int *visited;
 //tableau du chemin
-int *chemin;
+long int *chemin;
 //distance du chemin parcourus
 float *distances; // pile au lieu
 //int taille du noeud
@@ -36,7 +38,7 @@ void put_visit(int x);
 int mindist();
 
 //fonction pour mettre à jour les distances des voisins de y
-void min_enfant(int y);
+void min_enfantd(int y);
 
 //fonction d'inisialisation de Djikstra (mettre les distances à l'infini  et debut à 0)
 void init_djikstra (long int start_id);
@@ -46,4 +48,7 @@ void djikstra (long int start_id, long int end_id);
 
 //fonction d'affichage du chemin le plus courts
 void affichage(long int end_id);
+//fonction pour lancer l'algo
+//void run_dji_algo(long int start,long int end);
+
 #endif

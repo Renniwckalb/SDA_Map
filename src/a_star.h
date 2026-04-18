@@ -1,12 +1,13 @@
-#ifndef _astar_H
-#define _astar_H
+#ifndef _star_H
+#define _star_H
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <limits.h>
 #include <math.h> //POUR INFINITY
+#include <time.h> //pour faire les benchmarks
 #include "node.h"
-#include "stack.h"
+#include "tab.h""
 //a_etoile (a_star) version modifier djikstra
 //pour l'algorithme A etoile on va appliquer  avec la regle  suivante :  f(n) = g(n)+h(n) ou n  nb_relations
 //g(n) : distance entre les sommet  graph -> childs.distance
@@ -17,7 +18,7 @@ node** graph;
 //0 : non visité / 1: visité
 int *visited;
 //tableau du chemin
-int *chemin;
+long int *chemin;
 //distance du chemin parcourus
 float *distances;
 // f(n) = g(n)+h(n)
@@ -42,6 +43,7 @@ void put_visit(int x);
 //une fonction qui Elle parcourt tous les sommets
 //et retourne l'indice du sommet non visité avec la plus petite distance connue depuis le départ.
 //si -1 y a plus d'enfant
+
 int mindist();
 
 //fonction pour mettre à jour les distances des voisins de y
@@ -56,4 +58,8 @@ void astar (long int start_id, long int end_id);
 
 //fonction d'affichage du chemin le plus courts
 void affichage(long int end_id);
+
+//fonction pour lancer l'algo
+void run_astar_algo(long int start,long int end);
+
 #endif

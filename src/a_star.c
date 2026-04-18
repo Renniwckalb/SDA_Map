@@ -54,7 +54,7 @@ void min_enfant(int y,int end_index){
             if(distances[y]+dist_yi < distances[voisin]){
                 distances[voisin] = distances[y]+dist_yi;
                 f_dist[voisin] = distances[y]+dist_yi + h(voisin,end_index);
-                chemin[voisin] = y;
+                chemin[voisin] = graph[y]->id;
             }
         }
     }
@@ -97,37 +97,26 @@ void affichage(long int end_id){
     affichage(chemin[ed]);
     printf("->%ld", end_id);
 }
-//la fonction main
-void main(){
-    //les points
-    long int start,end;
-    //creation du node (ouverture et lecture)
-    FILE* fnode  = fopen("noeuds.csv", "r");
-    FILE* farret = fopen("aretes.csv", "r");
-    //initiation du graphe
-    graph =  csv_to_node(fnode, farret);
-    n =  number_line(fnode);
-    //fermeture
-    fclose(fnode);
-    fclose(farret);
+//fonction pour lancer l'algo
+//main
+void run_astar_algo(long int start,long int end){
+
     //allocation de memoire
     visited   = calloc(n, sizeof(int));
-    chemin    = malloc(n * sizeof(int));
+    chemin    = malloc(n * sizeof(long int));
     distances = malloc(n * sizeof(float));
     f_dist = malloc(n * sizeof(float));
-    //definition manuelle des sommet de debut et d'arriver
-    printf("donner votre point de depart:");
-    scanf("%ld",&start);
-    printf("donner votre point d'arriver:");
-    scanf("%ld",&end);
-    //application de djikstra
+
+    //application de astar
     astar (start ,end );
     int end_index = switch_id(end);
     printf("Distance totale : %.2f\n", distances[end_index]);
+
     //affichage du chemin le plus courts
     printf("Itinéraire : ");
     affichage(end);
     printf("\n");
+    
      //libérer mémoire
     free(visited);
     free(chemin);

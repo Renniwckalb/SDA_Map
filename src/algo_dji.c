@@ -35,7 +35,7 @@ int mindist(){
 }
 
 //fonction pour mettre à jour les distances des voisins de y
-void min_enfant(int y){
+void min_enfantd(int y){
     int taille = graph[y]->nb_relations;
     for (int i =0 ; i< taille; i++){
         int voisin = switch_id (graph[y]->childs[i].end_id);
@@ -44,7 +44,7 @@ void min_enfant(int y){
             float dist_yi = graph[y]->childs[i].distance;
             if(distances[y]+dist_yi < distances[voisin]){
                 distances[voisin] = distances[y]+dist_yi;
-                chemin[voisin] = y;
+                chemin[voisin] = graph[y]->id;
             }
         }
     }
@@ -73,7 +73,7 @@ void djikstra (long int start_id, long int end_id){
         //marquer le sommet visité
         put_visit(m);
         //regarder les enfants avec la plus petite distance
-        min_enfant(m);
+        min_enfantd(m);
     }
 }
 
@@ -88,37 +88,25 @@ void affichage(long int end_id){
     printf("->%ld", end_id);
 }
 //la fonction main
-void main(){
-    //les points
-    long int start,end;
-    //creation du node (ouverture et lecture)
-    FILE* fnode  = fopen("noeuds.csv", "r");
-    FILE* farret = fopen("aretes.csv", "r");
-    //initiation du graphe
-    graph =  csv_to_node(fnode, farret);
-    n =  number_line(fnode);
-    //fermeture
-    fclose(fnode);
-    fclose(farret);
+//fonction pour lancer l'algo
+/*void run_dji_algo(long int start,long int end){
     //allocation de memoire
     visited   = calloc(n, sizeof(int));
-    chemin    = malloc(n * sizeof(int));
+    chemin    = malloc(n * sizeof(long int));
     distances = malloc(n * sizeof(float));
-    //definition manuelle des sommet de debut et d'arriver
-    printf("donner votre point de depart:");
-    scanf("%ld",&start);
-    printf("donner votre point d'arriver:");
-    scanf("%ld",&end);
+
     //application de djikstra
     djikstra (start, end);
     int end_index = switch_id(end);
     printf("Distance totale : %.2f\n", distances[end_index]);
+
     //affichage du chemin le plus courts
     printf("Itinéraire : ");
     affichage(end);
     printf("\n");
+    
     //libérer mémoire
     free(visited);
     free(chemin);
     free(distances);
-}
+}*/

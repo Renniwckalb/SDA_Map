@@ -80,4 +80,12 @@ int number_line(FILE* f);
 * @return       : le tableau de noeud apres parsing
 */
 node** csv_to_node(FILE* fnode, FILE* farret);
+
+/*
+* Fonction qui s'occupe d'ouvrir les fichiers pour l'utilisation de csv_to_node a partir d'un nom de region
+* Ainsi creer un tableau comportant tout les noeuds
+* @param name : nom de la region à traiter
+* @return       : le tableau de noeud apres parsing
+*/
+node** parse(char* name);
 #endif

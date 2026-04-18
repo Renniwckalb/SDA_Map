@@ -1,7 +1,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <limits.h>
+
 #include "node.h"
+#include "tab.h"
 
 node *init_node(){
     node *newNode = malloc(sizeof(node));
@@ -17,7 +20,7 @@ void destroy_node(node** noeud){
         if ((*noeud)->childs != NULL){
             free((*noeud)->childs);
         }
-        free(*noeud); // On libère la structure, pas l'adresse du pointeur
+        free(*noeud);
         *noeud = NULL;
     }
 }
@@ -80,7 +83,7 @@ void afficher_noeud(node* n){
         printf("Erreur : Afficher un noeud NULL.\n");
         return;
     }
-    printf("==========================================\n");
+    printf("============================================\n");
     printf("Node id : %ld\n", n->id);
     printf("Position : x = %f, y = %f\n", n->x, n->y);
     printf("Relations (%d fils) :\n", n->nb_relations);
@@ -94,7 +97,7 @@ void afficher_noeud(node* n){
                     n->childs[i].distance);
         }
     }
-    printf("==========================================\n");
+    printf("============================================\n");
 }
 
 int number_line(FILE* f){
@@ -133,30 +136,40 @@ node** csv_to_node(FILE* fnode, FILE* farret){
     return res;
 }
 
-int main(){
-    FILE* farret = fopen("./data/aretes_villetaneuse.csv", "r");
-    FILE* fnode = fopen("./data/noeuds_villetaneuse.csv", "r");
-
+node** parse(char* name){
+    int size_name = 20;
+    if(strlen(name) > ULONG_MAX-size_name){
+        perror("Taille du nom trop long");
+        return NULL;
+    }
+    size_name = ((int)(strlen(name))) + size_name;
+    char* pnode = malloc(size_name*sizeof(char));
+    char* parret = malloc(size_name*sizeof(char));
+    if(!pnode || !parret){
+        free(pnode);
+        free(parret);
+        perror("Malloc a rate");
+        return NULL;
+    }
+    
+    sprintf(parret, "./data/aretes_%s.csv", name);
+    sprintf(pnode, "./data/noeuds_%s.csv", name);
+    FILE* fnode = fopen(pnode, "r");
+    FILE* farret = fopen(parret, "r");
+    
     if (!farret || !fnode){
         perror("Erreur ouverture fichiers");
-        return 1;
+        return NULL;
     }
-
-    int nb_nodes = number_line(fnode) - 1;
-    node** tab = csv_to_node(fnode, farret);
-
-    if (tab){
-        afficher_noeud(tab[0]);
-        for (int y = 0; y < nb_nodes; y++){
-            if (tab[y] != NULL){
-                afficher_noeud(tab[y]);
-                destroy_node(&tab[y]);
-            }
-        }
-        free(tab);
-    }
+    
+    int nb_nodes = number_line(fnode)-1;
+    node** tab = create_table( csv_to_node(fnode, farret), nb_nodes);
+    
+    free(pnode);
+    free(parret);
 
     fclose(fnode);
     fclose(farret);
-    return 0;
+
+    return tab;
 }
