@@ -11,7 +11,7 @@ int main(){
         printf("ERREUR : fichiers introuvables\n");
         return 1;
     }
-    afficher_tab(tab);
+    //afficher_tab(tab);
     destroy_tab(tab);
     //initialisation et allocation de mémoire
     run_global_var();

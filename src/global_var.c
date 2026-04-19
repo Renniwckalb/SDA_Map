@@ -43,8 +43,8 @@ void affichage(long int end_id){
 //fonction d'initialisation
 void run_global_var(){
     // creation du node (ouverture et lecture)
-    FILE *fnode = fopen("../data/noeuds_villetaneuse.csv", "r");
-    FILE *farret = fopen("../data/aretes_villetaneuse.csv", "r");
+    FILE *fnode = fopen("./data/noeuds_villetaneuse.csv", "r");
+    FILE *farret = fopen("./data/aretes_villetaneuse.csv", "r");
     if (!fnode || !farret) {
         printf("ERREUR fichiers\n");
         return;
