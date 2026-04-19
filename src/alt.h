@@ -8,7 +8,7 @@
 //h(n) : racine carre (carre(xb - xn) + carre(yb-yn))
 //graph: structure jsp comment expliquer autrement;
 // f(n) = g(n)+h(n)
-float *f_dist;
+float *fl_dist;
 
 //les landmarks (point dans le graph)
 //west : x min , east : x max
@@ -42,7 +42,7 @@ int mindista();
 
 //fonction pour mettre à jour les distances des voisins de y
 //et les f_dist
-void min_enfant(int y,int end_index);
+void min_enfanta(int y,int end_index);
 
 //fonction d'inisialisation de Djikstra (mettre les distances à l'infini  et debut à 0)
 void init_alt (long int start_id, int e_id);

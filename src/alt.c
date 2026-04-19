@@ -12,7 +12,11 @@ void max_min(){
     //landmarks
     west= east= sud = nord = graph[0]->id;
     
-    for(int i = 0; i<n;i++){
+    for(int i = 1; i<n;i++){
+        if (graph[i] == NULL) {
+            //printf("graph[%d] est NULL\n", i);
+            break;
+        }
         if(x_min > graph[i]->x){
             x_min = graph[i]->x;
             west = graph[i]->id;
@@ -30,6 +34,7 @@ void max_min(){
             nord = graph[i]->id;
         }
     }
+    printf("west=%ld east=%ld sud=%ld nord=%ld\n",west, east, sud, nord);
 }
 
 //fonction de calcule et stockage de la distance entre point i et les landmarks
@@ -37,7 +42,7 @@ void fill_landmark(long int lid, int l){
     init_djikstra (lid);
 
     for (int i =0; i< n ; i++){
-        int m = mindista();
+        int m = mindistd();
         if (distances[m] == (float) INFINITY || m == -1) break;
 
         //marquer le sommet visité
@@ -80,17 +85,17 @@ int mindista(){
     int minindex = -1;
     float min = (float) INFINITY;
     for (int i =0;i< n;i++){
-        if(!visited[i] && f_dist[i] < min){
+        if(!visited[i] && fl_dist[i] < min){
             minindex = i;
-            min = f_dist[i];
+            min = fl_dist[i];
         }
     }
     return minindex;
 }
 
 //fonction pour mettre à jour les distances des voisins de y
-//et les f_dist
-void min_enfant(int y,int end_index){
+//et les fl_dist
+void min_enfanta(int y,int end_index){
     int taille = graph[y]->nb_relations;
     for (int i =0 ; i< taille; i++){
         int voisin = switch_id (graph[y]->childs[i].end_id);
@@ -99,7 +104,7 @@ void min_enfant(int y,int end_index){
             float dist_yi = graph[y]->childs[i].distance;
             if(distances[y]+dist_yi < distances[voisin]){
                 distances[voisin] = distances[y]+dist_yi;
-                f_dist[voisin] = distances[y]+dist_yi + h_alt(voisin,end_index);
+                fl_dist[voisin] = distances[y]+dist_yi + h_alt(voisin,end_index);
                 chemin[voisin] = graph[y]->id;
             }
         }
@@ -111,12 +116,12 @@ void init_alt (long int start_id, int e_id) {
     int  s_id = switch_id(start_id);
     for (int i =0; i< n ; i++){
         distances[i] = INFINITY;
-        f_dist[i] = INFINITY;
+        fl_dist[i] = INFINITY;
         chemin[i]=-1;
         visited[i]=0;
     }
     distances[s_id]=0;
-    f_dist[s_id] = h_alt(s_id,e_id);
+    fl_dist[s_id] = h_alt(s_id,e_id);
 }
 
 //fonction qui applique l'algorithme astar et retourne le chemin le plus courts
@@ -129,7 +134,7 @@ void alt (long int start_id, long int end_id){
         if (m == e_id) break;
 
         put_visit(m);
-        min_enfant(m,e_id);
+        min_enfanta(m,e_id);
     }
 }
 
@@ -141,7 +146,7 @@ void alt (long int start_id, long int end_id){
     visited   = calloc(n, sizeof(int));
     chemin    = malloc(n * sizeof(long int));
     distances = malloc(n * sizeof(float));
-    f_dist = malloc(n * sizeof(float));
+    fl_dist = malloc(n * sizeof(float));
     landmark = malloc(4 * sizeof(float*));
     for (int i = 0; i < 4; i++){
         landmark[i] = malloc(n * sizeof(float));
@@ -164,7 +169,7 @@ void alt (long int start_id, long int end_id){
     free(visited);
     free(chemin);
     free(distances);
-    free(f_dist);
+    free(fl_dist);
     for (int i = 0; i < 4; i++){
         free(landmark[i]);
     }
@@ -175,24 +180,20 @@ int main()
     // les points
     long int start, end;
     // creation du node (ouverture et lecture)
-    FILE *fnode = fopen("noeuds_villetaneuse.csv", "r");
-    FILE *farret = fopen("aretes_villetaneuse.csv", "r");
-    printf("okii files opens");
+    FILE *fnode = fopen("../data/noeuds_villetaneuse.csv", "r");
+    FILE *farret = fopen("../data/aretes_villetaneuse.csv", "r");
     n = number_line(fnode);
-    printf("ok n ");
     rewind(fnode);
     // initiation du graphe
     graph = csv_to_node(fnode, farret);
-    printf("ok graph");
     // fermeture
     fclose(fnode);
     fclose(farret);
     // allocation de memoire
-    printf("avant alloc");
     visited = calloc(n, sizeof(int));
     chemin = malloc(n * sizeof(long int));
     distances = malloc(n * sizeof(float));
-    f_dist = malloc(n * sizeof(float));
+    fl_dist = malloc(n * sizeof(float));
     landmark = malloc(4 * sizeof(float*));
     for (int i = 0; i < 4; i++){
         landmark[i] = malloc(n * sizeof(float));
@@ -204,11 +205,9 @@ int main()
     printf("donner votre point d'arriver:");
     scanf("%ld", &end);
     // application de alt
-    printf("avant alt");
     max_min();
     dist_lmark();
     alt(start, end);
-    printf("voir alt fonctionne");
     int end_index = switch_id(end);
     printf("Distance totale : %.2f\n", distances[end_index]);
     // affichage du chemin le plus courts
@@ -219,10 +218,12 @@ int main()
     free(visited);
     free(chemin);
     free(distances);
-    free(f_dist);
+    free(fl_dist);
     for (int i = 0; i < 4; i++){
         free(landmark[i]);
     }
     free(landmark);
     return 0;
 }
+//347347011
+//347347257

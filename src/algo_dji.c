@@ -1,28 +1,11 @@
 #include "algo_dji.h"
 
 //les fonctions
-//une fonction qui donne des enties de 0->n aux id long 0->n
-//lid : l'identifiant long  donné dans la structure node
-int switch_id (long int lid){
-    for (int i=0; i< n; i++){
-        if(graph[i]->id == lid){
-            return i;
-        }
-    }
-    return -1; //sinon
-}
-
-//une fonction pour marquer le sommet visité
-// visited = 0 x n'est pas visité
-//visited =  1 x est visité
-void put_visit(int x){
-    visited [x] = 1;
-}
 
 //une fonction qui Elle parcourt tous les sommets
 //et retourne l'indice du sommet non visité avec la plus petite distance connue depuis le départ.
 //si -1 y a plus d'enfant
-int mindist(){
+int mindistd(){
     int minindex = -1;
     float min = (float) INFINITY;
     for (int i =0;i< n;i++){
@@ -66,7 +49,7 @@ void djikstra (long int start_id, long int end_id){
     init_djikstra (start_id);
     int end_index = switch_id(end_id);
     for (int i =0; i< n ; i++){
-        int m = mindist();
+        int m = mindistd();
         if (distances[m] == (float) INFINITY || m == -1) break;
         //le sommet final est atteint
         if(m == end_index) break;
@@ -77,19 +60,9 @@ void djikstra (long int start_id, long int end_id){
     }
 }
 
-//fonction d'affichage du chemin le plus courts
-void affichage(long int end_id){
-    int ed = switch_id(end_id);
-    if(chemin[ed] == -1){
-        printf("%ld", end_id);
-        return;
-    }
-    affichage(chemin[ed]);
-    printf("->%ld", end_id);
-}
 //la fonction main
 //fonction pour lancer l'algo
-/*void run_dji_algo(long int start,long int end){
+void run_dji_algo(long int start,long int end){
     //allocation de memoire
     visited   = calloc(n, sizeof(int));
     chemin    = malloc(n * sizeof(long int));
@@ -109,4 +82,4 @@ void affichage(long int end_id){
     free(visited);
     free(chemin);
     free(distances);
-}*/
+}
