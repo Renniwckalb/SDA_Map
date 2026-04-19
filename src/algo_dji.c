@@ -1,5 +1,5 @@
 #include "algo_dji.h"
-
+#include "global_var.h"
 //les fonctions
 
 //une fonction qui Elle parcourt tous les sommets
@@ -63,23 +63,14 @@ void djikstra (long int start_id, long int end_id){
 //la fonction main
 //fonction pour lancer l'algo
 void run_dji_algo(long int start,long int end){
-    //allocation de memoire
-    visited   = calloc(n, sizeof(int));
-    chemin    = malloc(n * sizeof(long int));
-    distances = malloc(n * sizeof(float));
-
     //application de djikstra
     djikstra (start, end);
     int end_index = switch_id(end);
+    printf("Djikstra :\n");
     printf("Distance totale : %.2f\n", distances[end_index]);
 
     //affichage du chemin le plus courts
     printf("Itinéraire : ");
     affichage(end);
     printf("\n");
-    
-    //libérer mémoire
-    free(visited);
-    free(chemin);
-    free(distances);
 }

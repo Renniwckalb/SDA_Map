@@ -1,7 +1,7 @@
 #ifndef _djikstra_H
 #define _djikstra_H
 
-#include "global_var.h"
+//#include "global_var.h"
 //les fonctions
 
 //une fonction qui Elle parcourt tous les sommets

@@ -1,23 +1,23 @@
 #ifndef _alt_H
 #define _alt_H
 
-#include "algo_dji.h"
+//#include "algo_dji.h"
 //a_etoile (a_star_alt) version modifier a_star
 //pour l'algorithme A etoile on va appliquer  avec la regle  suivante :  f(n) = g(n)+h(n) ou n  nb_relations
 //g(n) : distance entre les sommet  graph -> childs.distance
 //h(n) : racine carre (carre(xb - xn) + carre(yb-yn))
 //graph: structure jsp comment expliquer autrement;
 // f(n) = g(n)+h(n)
-float *fl_dist;
+extern float *fl_dist;
 
 //les landmarks (point dans le graph)
 //west : x min , east : x max
 //sud : y min , nord : y max
-long int west , east;
-long int sud, nord;
+extern long int west , east;
+extern long int sud, nord;
 //une matrice qui stocke la distance entre les landmarks et les id du graph
 //0: west, 1:sud, 2:east et 3:nord
-float **landmark;
+extern float **landmark;
 
 
 //fonction pour retrouver le min/max  des  x et y
@@ -51,5 +51,7 @@ void init_alt (long int start_id, int e_id);
 void alt (long int start_id, long int end_id);
 
 //fonction pour lancer l'algo
-//void run_alt_algo(long int start,long int end);
+void run_alt_algo(long int start,long int end);
+//libérer mémoire
+void free_alt();
 #endif

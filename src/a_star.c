@@ -1,4 +1,7 @@
 #include "a_star.h"
+#include "global_var.h"
+
+float *f_dist;
 
 //les fonctions
 
@@ -75,24 +78,20 @@ void astar (long int start_id, long int end_id){
 void run_astar_algo(long int start,long int end){
 
     //allocation de memoire
-    visited   = calloc(n, sizeof(int));
-    chemin    = malloc(n * sizeof(long int));
-    distances = malloc(n * sizeof(float));
     f_dist = malloc(n * sizeof(float));
 
     //application de astar
     astar (start ,end );
     int end_index = switch_id(end);
+    printf("a star :\n");
     printf("Distance totale : %.2f\n", distances[end_index]);
 
     //affichage du chemin le plus courts
     printf("Itinéraire : ");
     affichage(end);
     printf("\n");
-    
-     //libérer mémoire
-    free(visited);
-    free(chemin);
-    free(distances);
+}
+//libérer mémoire
+void free_star(){
     free(f_dist);
 }

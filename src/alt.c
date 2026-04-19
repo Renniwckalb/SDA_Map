@@ -1,5 +1,16 @@
 #include "alt.h"
+#include "algo_dji.h"
+#include "global_var.h"
+float *fl_dist;
 
+//les landmarks (point dans le graph)
+//west : x min , east : x max
+//sud : y min , nord : y max
+long int west , east;
+long int sud, nord;
+//une matrice qui stocke la distance entre les landmarks et les id du graph
+//0: west, 1:sud, 2:east et 3:nord
+float **landmark;
 
 //fonction pour retrouver le min/max des  x et y
 void max_min(){
@@ -40,7 +51,6 @@ void max_min(){
 //fonction de calcule et stockage de la distance entre point i et les landmarks
 void fill_landmark(long int lid, int l){
     init_djikstra (lid);
-
     for (int i =0; i< n ; i++){
         int m = mindistd();
         if (distances[m] == (float) INFINITY || m == -1) break;
@@ -140,90 +150,31 @@ void alt (long int start_id, long int end_id){
 
 //la fonction main
 //fonction pour lancer l'algo
-/*void run_alt_algo(long int start,long int end){
-
+void run_alt_algo(long int start,long int end){
     //allocation de memoire
-    visited   = calloc(n, sizeof(int));
-    chemin    = malloc(n * sizeof(long int));
-    distances = malloc(n * sizeof(float));
     fl_dist = malloc(n * sizeof(float));
     landmark = malloc(4 * sizeof(float*));
     for (int i = 0; i < 4; i++){
         landmark[i] = malloc(n * sizeof(float));
     }
-
     //application de alt
     max_min();
     dist_lmark();
-
     alt (start ,end );
     int end_index = switch_id(end);
+    printf("a star alt :\n");
     printf("Distance totale : %.2f\n", distances[end_index]);
 
     //affichage du chemin le plus courts
     printf("Itinéraire : ");
     affichage(end);
     printf("\n");
-
-     //libérer mémoire
-    free(visited);
-    free(chemin);
-    free(distances);
-    free(fl_dist);
-    for (int i = 0; i < 4; i++){
-        free(landmark[i]);
-    }
-    free(landmark);
-}*/
-int main()
-{
-    // les points
-    long int start, end;
-    // creation du node (ouverture et lecture)
-    FILE *fnode = fopen("../data/noeuds_villetaneuse.csv", "r");
-    FILE *farret = fopen("../data/aretes_villetaneuse.csv", "r");
-    n = number_line(fnode);
-    rewind(fnode);
-    // initiation du graphe
-    graph = csv_to_node(fnode, farret);
-    // fermeture
-    fclose(fnode);
-    fclose(farret);
-    // allocation de memoire
-    visited = calloc(n, sizeof(int));
-    chemin = malloc(n * sizeof(long int));
-    distances = malloc(n * sizeof(float));
-    fl_dist = malloc(n * sizeof(float));
-    landmark = malloc(4 * sizeof(float*));
-    for (int i = 0; i < 4; i++){
-        landmark[i] = malloc(n * sizeof(float));
-    }
-    
-    // definition manuelle des sommet de debut et d'arriver
-    printf("donner votre point de depart:");
-    scanf("%ld", &start);
-    printf("donner votre point d'arriver:");
-    scanf("%ld", &end);
-    // application de alt
-    max_min();
-    dist_lmark();
-    alt(start, end);
-    int end_index = switch_id(end);
-    printf("Distance totale : %.2f\n", distances[end_index]);
-    // affichage du chemin le plus courts
-    printf("Itinéraire : ");
-    affichage(end);
-    printf("\n");
-    // libérer mémoire
-    free(visited);
-    free(chemin);
-    free(distances);
-    free(fl_dist);
-    for (int i = 0; i < 4; i++){
-        free(landmark[i]);
-    }
-    free(landmark);
-    return 0;
 }
-//347347011
-//347347257
+//libérer mémoire
+void free_alt(){
+    free(fl_dist);
+    for (int i = 0; i < 4; i++){
+        free(landmark[i]);
+    }
+    free(landmark);
+}

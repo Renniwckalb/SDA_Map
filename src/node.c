@@ -152,8 +152,8 @@ node** parse(char* name){
         return NULL;
     }
     
-    sprintf(parret, "./data/aretes_%s.csv", name);
-    sprintf(pnode, "./data/noeuds_%s.csv", name);
+    sprintf(parret, "../data/aretes_%s.csv", name);
+    sprintf(pnode, "../data/noeuds_%s.csv", name);
     FILE* fnode = fopen(pnode, "r");
     FILE* farret = fopen(parret, "r");
     

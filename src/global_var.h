@@ -11,16 +11,16 @@
 #include "tab.h"
 
 //graph: structure jsp comment expliquer autrement;
-node** graph;
+extern node** graph;
 // tableau pour stocker les sommets visité des neouds l'indice represente le id du node
 //0 : non visité / 1: visité
-int *visited;
+extern int *visited;
 //tableau du chemin
-long int *chemin;
+extern long int *chemin;
 //distance du chemin parcourus
-float *distances; // pile au lieu
+extern float *distances; // pile au lieu
 //int taille du noeud
-int n;
+extern int n;
 
 //les fonctions
 
@@ -36,5 +36,6 @@ void put_visit(int x);
 void affichage(long int end_id);
 //fonction d'initialisation
 void run_global_var();
-
+//libérer mémoire
+void free_var();
 #endif

@@ -2,14 +2,14 @@
 #define _star_H
 
 
-#include "global_var.h"
+//#include "global_var.h"
 //a_etoile (a_star) version modifier djikstra
 //pour l'algorithme A etoile on va appliquer  avec la regle  suivante :  f(n) = g(n)+h(n) ou n  nb_relations
 //g(n) : distance entre les sommet  graph -> childs.distance
 //h(n) : racine carre (carre(xb - xn) + carre(yb-yn))
 //graph: structure jsp comment expliquer autrement;
 // f(n) = g(n)+h(n)
-float *f_dist;
+extern float *f_dist;
 
 
 //les fonctions
@@ -35,5 +35,6 @@ void astar (long int start_id, long int end_id);
 
 //fonction pour lancer l'algo
 void run_astar_algo(long int start,long int end);
-
+//libérer mémoire
+void free_star();
 #endif

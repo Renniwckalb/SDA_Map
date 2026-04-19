@@ -1,4 +1,17 @@
 #include "global_var.h"
+#include "node.h"
+#include "tab.h"
+//graph: structure jsp comment expliquer autrement;
+node** graph;
+// tableau pour stocker les sommets visité des neouds l'indice represente le id du node
+//0 : non visité / 1: visité
+int *visited;
+//tableau du chemin
+long int *chemin;
+//distance du chemin parcourus
+float *distances; // pile au lieu
+//int taille du noeud
+int n;
 
 //une fonction qui donne des enties de 0->n aux id long 0->n
 //lid : l'identifiant long  donné dans la structure node
@@ -28,4 +41,41 @@ void affichage(long int end_id){
     printf("->%ld", end_id);
 }
 //fonction d'initialisation
-void run_global_var();
+void run_global_var(){
+    // creation du node (ouverture et lecture)
+    FILE *fnode = fopen("../data/noeuds_villetaneuse.csv", "r");
+    FILE *farret = fopen("../data/aretes_villetaneuse.csv", "r");
+    if (!fnode || !farret) {
+        printf("ERREUR fichiers\n");
+        return;
+    }
+    n = number_line(fnode)-1;
+    printf("n = %d\n", n);
+    rewind(fnode);
+    // initiation du graphe
+    graph = csv_to_node(fnode, farret);
+    // fermeture
+    fclose(fnode);
+    fclose(farret);
+
+    //allocation de memoire
+    visited   = calloc(n, sizeof(int));
+    chemin    = malloc(n * sizeof(long int));
+    distances = malloc(n * sizeof(float));
+}
+//libérer mémoire
+void free_var(){
+    free(graph);
+    graph = NULL;
+
+    free(visited);
+    visited = NULL;
+
+    free(chemin);
+    chemin = NULL;
+
+    free(distances);
+    distances = NULL;
+
+    n = 0;
+}

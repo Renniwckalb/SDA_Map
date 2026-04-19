@@ -7,23 +7,38 @@
 
 int main(){
     node** tab = parse("villetaneuse");
+    if (tab == NULL) {
+        printf("ERREUR : fichiers introuvables\n");
+        return 1;
+    }
     afficher_tab(tab);
     destroy_tab(tab);
-    ong int start, end;
-    // creation du node (ouverture et lecture)
-    FILE *fnode = fopen("../data/noeuds_villetaneuse.csv", "r");
-    FILE *farret = fopen("../data/aretes_villetaneuse.csv", "r");
-    n = number_line(fnode);
-    rewind(fnode);
-    // initiation du graphe
-    graph = csv_to_node(fnode, farret);
-    // fermeture
-    fclose(fnode);
-    fclose(farret);
-
+    //initialisation et allocation de mémoire
+    run_global_var();
+    //lancement des algos
+    //djikstra
     run_dji_algo(347347011,347347257);
+    //libération de la mémoire
+    free_var();
+    printf("======================\n");
+    //initialisation et allocation de mémoire
+    run_global_var();
+    //lancement des algos
+    //a star
     run_astar_algo(347347011,347347257);
+    //libération de la mémoire
+    free_var();
+    free_star();
+    printf("======================\n");
+    //initialisation et allocation de mémoire
+    //printf("avant run var pour alt\n");
+    run_global_var();
+    //lancement des algos
+    //a star alt
     run_alt_algo(347347011,347347257);
-
+    //libération de la mémoire
+    free_var();
+    free_alt();
+    //fonctionne
     return 0;
 }
