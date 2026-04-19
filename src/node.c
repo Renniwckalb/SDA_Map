@@ -100,7 +100,7 @@ void afficher_noeud(node* n){
     printf("============================================\n");
 }
 
-int number_line(FILE* f){
+int number_lines(FILE* f){
     if (!f) return 0;
     rewind(f);
     char ch;
@@ -116,7 +116,7 @@ int number_line(FILE* f){
 node** csv_to_node(FILE* fnode, FILE* farret){
     if(!fnode || !farret) return NULL;
 
-    int n = number_line(fnode);
+    int n = number_lines(fnode);
     node** res = malloc(sizeof(node*) * n);
     if (!res) return NULL;
 
@@ -152,8 +152,8 @@ node** parse(char* name){
         return NULL;
     }
     
-    sprintf(parret, "../data/aretes_%s.csv", name);
-    sprintf(pnode, "../data/noeuds_%s.csv", name);
+    sprintf(parret, "./data/aretes_%s.csv", name);
+    sprintf(pnode, "./data/noeuds_%s.csv", name);
     FILE* fnode = fopen(pnode, "r");
     FILE* farret = fopen(parret, "r");
     
@@ -162,7 +162,7 @@ node** parse(char* name){
         return NULL;
     }
     
-    int nb_nodes = number_line(fnode)-1;
+    int nb_nodes = number_lines(fnode)-1;
     node** tab = create_table( csv_to_node(fnode, farret), nb_nodes);
     
     free(pnode);

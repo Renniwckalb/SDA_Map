@@ -1,5 +1,6 @@
 CC = gcc
 CFLAGS = -Wall -Wextra -Iinclude
+LDFLAGS = -lm
 NAME = main
 
 SRC_DIR = src
@@ -13,7 +14,7 @@ OBJ = $(SRC:$(SRC_DIR)/%.c=$(OBJ_DIR)/%.o)
 all: $(NAME)
 
 $(NAME): $(OBJ)
-	$(CC) $(OBJ) -o $(NAME)
+	$(CC) $(OBJ) -o $(NAME) $(LDFLAGS)
 
 # Règle pour compiler les .o dans le dossier obj/
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c

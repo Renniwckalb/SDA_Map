@@ -49,7 +49,7 @@ void run_global_var(){
         printf("ERREUR fichiers\n");
         return;
     }
-    n = number_line(fnode)-1;
+    n = number_lines(fnode)-1;
     printf("n = %d\n", n);
     rewind(fnode);
     // initiation du graphe

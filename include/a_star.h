@@ -2,7 +2,7 @@
 #define _star_H
 
 
-//#include "global_var.h"
+#include "global_var.h"
 //a_etoile (a_star) version modifier djikstra
 //pour l'algorithme A etoile on va appliquer  avec la regle  suivante :  f(n) = g(n)+h(n) ou n  nb_relations
 //g(n) : distance entre les sommet  graph -> childs.distance
