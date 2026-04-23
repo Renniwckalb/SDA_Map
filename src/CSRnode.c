@@ -21,12 +21,12 @@ int number_line(FILE* f){
 }
 
 int compare_nodes(const void* a, const void* b){
-    long int id_a = ((node*)a)->id;
-    long int id_b = ((node*)b)->id;
+    long int id_a = ((CSR_node*)a)->id;
+    long int id_b = ((CSR_node*)b)->id;
     return (id_a > id_b)-(id_a < id_b);
 }
 
-int find_node_index(graph* g, long int target){
+int find_node_index(CSR_graph* g, long int target){
     int low = 0;
     int high = g->nb_nodes-1;
     while(low <= high){
@@ -46,17 +46,17 @@ int find_node_index(graph* g, long int target){
 //*        FONCTION PARSING          *
 //************************************
 
-graph* init_graph(int nb_nodes, int nb_edges){
-    graph* g = malloc(sizeof(graph));
+CSR_graph* init_graph(int nb_nodes, int nb_edges){
+    CSR_graph* g = malloc(sizeof(CSR_graph));
     g->nb_nodes = nb_nodes;
     g->nb_edges = nb_edges;
-    g->nodes = malloc(sizeof(node) * nb_nodes);
+    g->nodes = malloc(sizeof(CSR_node) * nb_nodes);
     g->offsets = malloc(sizeof(int) * (nb_nodes+1));
-    g->all_edges = malloc(sizeof(relation) * nb_edges);
+    g->all_edges = malloc(sizeof(CSR_relation) * nb_edges);
     return g;
 }
 
-graph* load_graph(char* name){
+CSR_graph* load_graph(char* name){
     // pnode  : Nom du fichier des noeuds
     // parret : Nom du fichier des arretes
     char pnode[256], parret[256];
@@ -83,7 +83,7 @@ graph* load_graph(char* name){
     // -1 pour retirer le header du fichier csv
     int n_nodes = number_line(f_n)-1;
     int n_edges = number_line(f_a)-1;
-    graph* g = init_graph(n_nodes, n_edges);
+    CSR_graph* g = init_graph(n_nodes, n_edges);
     
     // Chargement de l'ensemble des noeuds
     fgets(buff, sizeof(buff), f_n); // Skip header
@@ -93,7 +93,7 @@ graph* load_graph(char* name){
     }
     
     // Tri les noeuds par ID, pour permettre une recherche binaire
-    qsort(g->nodes, g->nb_nodes, sizeof(node), compare_nodes);
+    qsort(g->nodes, g->nb_nodes, sizeof(CSR_node), compare_nodes);
     int* tmp_count = calloc(n_nodes, sizeof(int));
 
     // Premier lecture du fichier pour compter nombre voisins
@@ -137,7 +137,7 @@ graph* load_graph(char* name){
     return g;
 }
 
-void destroy_graph(graph* g){
+void destroy_graph(CSR_graph* g){
     if (!g) return;
     free(g->nodes);
     free(g->offsets);
@@ -151,7 +151,7 @@ void destroy_graph(graph* g){
 //************************************
 
 
-int get_nb_voisin(graph* g, long int node){
+int get_nb_voisin(CSR_graph* g, long int node){
     int node_id = find_node_index(g, node);
     if(node_id != -1){
         return g->offsets[node_id + 1] - g->offsets[node_id];
@@ -159,7 +159,7 @@ int get_nb_voisin(graph* g, long int node){
     return -1;
 }
 
-relation* get_voisin(graph* g, long int node){
+CSR_relation* get_voisin(CSR_graph* g, long int node){
     int node_id = find_node_index(g, node);
     
     if(node_id != -1){
@@ -168,7 +168,7 @@ relation* get_voisin(graph* g, long int node){
     return NULL;    
 }
 
-void afficher_graph(graph* g){
+void afficher_graph(CSR_graph* g){
     if(g == NULL){
         printf("Erreur : Graphe inexistant.\n");
         return;
@@ -186,7 +186,7 @@ void afficher_graph(graph* g){
         }
         else{
             //Exemple pour recuperer les autres voisins
-            relation* voisin = get_voisin(g, g->nodes[i].id);           
+            CSR_relation* voisin = get_voisin(g, g->nodes[i].id);           
             for(int i = 0; i<nb; i++){
                 printf("  -> Voisin: ID %ld | Distance: %.2f\n", 
                         voisin[i].end_id, 

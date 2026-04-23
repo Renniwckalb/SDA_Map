@@ -8,7 +8,6 @@
 //*            Structure             *
 //************************************
 
-
 /*
 * Struture d'une relation
 * Utiliser pour lister les relations qu'un noeud possede
@@ -16,10 +15,10 @@
 * end_id   : id du point d'arriver
 * distance : la distance entre l'id de depart et l'id d'arriver
 */
-typedef struct relation {
+typedef struct CSR_relation {
     long int end_id;
     float distance;
-} relation;
+} CSR_relation;
 
 /*
 * Structure d'une noeud
@@ -28,11 +27,11 @@ typedef struct relation {
 * y            : position y
 * nb_relations : nombre de relation que ce noeud possede
 */
-typedef struct node {
+typedef struct CSR_node {
     long int id;
     float x;
     float y;
-} node;
+} CSR_node;
 
 /*
 * Graph de la carte
@@ -42,13 +41,13 @@ typedef struct node {
 * offsets        : Index du premier voisin du noeud i
 * all_edges      : Tableau de toute les relations
 */
-typedef struct graph {
+typedef struct CSR_graph {
     int nb_nodes;
     int nb_edges;
-    node *nodes;
+    CSR_node *nodes;
     int *offsets;
-    relation *all_edges;
-} graph;
+    CSR_relation *all_edges;
+} CSR_graph;
 
 
 //************************************
@@ -77,7 +76,7 @@ int compare_nodes(const void* a, const void* b);
 * @param target : l'id cible a retrouver
 * @return       : l'id interne, si id n'existe pas retourne -1
 */
-int find_node_index(graph* g, long int target);
+int find_node_index(CSR_graph* g, long int target);
 
 
 //************************************
@@ -90,20 +89,20 @@ int find_node_index(graph* g, long int target);
 * @param nb_nodes : Nombre de noeuds du graphe
 * @param nb_edges : Nombre d'arrete du graphe
 */
-graph* init_graph(int nb_nodes, int nb_edges);
+CSR_graph* init_graph(int nb_nodes, int nb_edges);
 
 /*
 * Initialise et remplis tout les champs d'un graphe a partir de 2 fichiers CSV
 * @param name : Nom de la region a parser (Note : Il faut que les fichiers CSV existe dans un dossier data)
 * @return     : Un graph completement remplis
 */
-graph* load_graph(char* name);
+CSR_graph* load_graph(char* name);
 
 /*
 * Libere toute les espaces alloué du graphe
 * @param g : Le graphe a liberer et suprimé
 */
-void destroy_graph(graph* g);
+void destroy_graph(CSR_graph* g);
 
 
 //************************************
@@ -112,12 +111,12 @@ void destroy_graph(graph* g);
 
 
 /*
-* Renvoie le nombre de voisins qu'un node possede
-* @param g    : Le graphe ou se trouve le node
-* @param node : L'id du node
-* @return     : Retourne le nombre de voisins, si l'id du node renseigner est invalide renvoie -1
+* Renvoie le nombre de voisins qu'un CSR_node possede
+* @param g    : Le graphe ou se trouve le CSR_node
+* @param CSR_node : L'id du CSR_node
+* @return     : Retourne le nombre de voisins, si l'id du CSR_node renseigner est invalide renvoie -1
 */
-int get_nb_voisin(graph* g, long int node);
+int get_nb_voisin(CSR_graph* g, long int CSR_node);
 
 /*
 * Renvoie un pointeur vers le premier voisin d'un noeud
@@ -129,16 +128,16 @@ int get_nb_voisin(graph* g, long int node);
 *       voisin[i].end_id, 
 *       voisin[i].distance);
 * }
-* @param g    : Le graphe ou se trouve le node
-* @param node : L'id du node
+* @param g    : Le graphe ou se trouve le CSR_node
+* @param CSR_node : L'id du CSR_node
 * @return     : Retourne le pointeur, sinon NULL
 */
-relation* get_voisin(graph* g, long int node);
+CSR_relation* get_voisin(CSR_graph* g, long int CSR_node);
 
 /*
 * Effectue un printf qui liste la totalite des noeuds et de leurs voisins
 * A stocker le resultat dans un fichier txt pour avoir une meilleur visibilite
 * @param g : Le graphe a afficher
 */
-void afficher_graph(graph* g);
+void afficher_graph(CSR_graph* g);
 #endif

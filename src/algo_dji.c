@@ -74,3 +74,77 @@ void run_dji_algo(long int start,long int end){
     affichage(end);
     printf("\n");
 }
+
+int CSR_mindistd() {
+    int minindex = -1;
+    float min = (float) INFINITY;
+    for (int i = 0; i < g->nb_nodes; i++) {
+        if (!visited[i] && distances[i] < min) {
+            minindex = i;
+            min = distances[i];
+        }
+    }
+    return minindex;
+}
+
+void CSR_min_enfantd(int y_idx) {
+    // ACCÈS CSR : On récupère le bloc de voisins directement [cite: 33]
+    int nb_v = get_nb_voisin(g, g->nodes[y_idx].id);
+    CSR_relation* voisins = get_voisin(g, g->nodes[y_idx].id);
+
+    for (int i = 0; i < nb_v; i++) {
+        // Traduction ID réel -> Index interne via recherche binaire
+        int v_idx = find_node_index(g, voisins[i].end_id);
+        if (v_idx == -1) continue;
+
+        if (!visited[v_idx]) {
+            float new_dist = distances[y_idx] + voisins[i].distance;
+            if (new_dist < distances[v_idx]) {
+                distances[v_idx] = new_dist;
+                chemin[v_idx] = g->nodes[y_idx].id; // On stocke l'ID parent
+            }
+        }
+    }
+}
+
+void CSR_init_djikstra(long int start_id) {
+    int s_idx = find_node_index(g, start_id);
+    for (int i = 0; i < g->nb_nodes; i++) {
+        distances[i] = (float) INFINITY;
+        visited[i] = 0;
+        chemin[i] = -1;
+    }
+    if (s_idx != -1) distances[s_idx] = 0.0f;
+}
+
+void CSR_djikstra(long int start_id, long int end_id) {
+    CSR_init_djikstra(start_id);
+    int end_idx = find_node_index(g, end_id);
+
+    for (int i = 0; i < g->nb_nodes; i++) {
+        int m = CSR_mindistd(g);
+        if (m == -1 || distances[m] == (float) INFINITY) break;
+        
+        visited[m] = 1; // Marquer comme extrait 
+        if (m == end_idx) break; // Cible atteinte
+
+        CSR_min_enfantd(m);
+    }
+}
+
+void CSR_run_dji_algo(long int start, long int end) {
+    int end_idx = find_node_index(g, end);
+    if (end_idx == -1) return;
+
+    CSR_djikstra(start, end);
+
+    printf("--- Résultat CSR Dijkstra ---\n");
+    if (distances[end_idx] == (float) INFINITY) {
+        printf("Aucun itinéraire trouvé.\n");
+    } else {
+        printf("Distance totale : %.2f m\n", distances[end_idx]);
+        printf("Itinéraire : ");
+        CSR_affichage(end);
+        printf("\n");
+    }
+}

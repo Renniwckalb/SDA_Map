@@ -1,17 +1,26 @@
 #include "global_var.h"
 #include "node.h"
+#include "CSRnode.h"
 #include "tab.h"
 //graph: structure jsp comment expliquer autrement;
 node** graph;
+
+//Graphe principal en CSR 
+CSR_graph* g;
+
 // tableau pour stocker les sommets visité des neouds l'indice represente le id du node
 //0 : non visité / 1: visité
-int *visited;
+int *visited = NULL;
 //tableau du chemin
-long int *chemin;
+long int *chemin = NULL;
 //distance du chemin parcourus
-float *distances; // pile au lieu
+float *distances = NULL; // pile au lieu
 //int taille du noeud
 int n;
+
+//************************************
+//*  Fonction pour Struccure base    *
+//************************************
 
 //une fonction qui donne des enties de 0->n aux id long 0->n
 //lid : l'identifiant long  donné dans la structure node
@@ -41,14 +50,21 @@ void affichage(long int end_id){
     printf("->%ld", end_id);
 }
 //fonction d'initialisation
-void run_global_var(){
+void run_global_var(char* name){
+
+    char pnode[256], parret[256];
+    sprintf(pnode, "./data/noeuds_%s.csv", name);
+    sprintf(parret, "./data/aretes_%s.csv", name);
+
     // creation du node (ouverture et lecture)
-    FILE *fnode = fopen("./data/noeuds_villetaneuse.csv", "r");
-    FILE *farret = fopen("./data/aretes_villetaneuse.csv", "r");
+    FILE *fnode = fopen(pnode, "r");
+    FILE *farret = fopen(parret, "r");
+
     if (!fnode || !farret) {
         printf("ERREUR fichiers\n");
         return;
     }
+
     n = number_lines(fnode)-1;
     printf("n = %d\n", n);
     rewind(fnode);
@@ -78,4 +94,33 @@ void free_var(){
     distances = NULL;
 
     n = 0;
+}
+
+//************************************
+//*        Fonction pour CSR         *
+//************************************
+
+// Utilitaires de gestion mémoire pour ces variables
+void init_CSR_var(char* name){
+    g = load_graph(name);
+    visited = malloc(sizeof(int) * g->nb_nodes);
+    chemin = malloc(sizeof(long int) * g->nb_nodes);
+    distances = malloc(sizeof(float) * g->nb_nodes);
+}
+
+void free_CSR_var(){
+    destroy_graph(g);
+    free(visited);
+    free(chemin);
+    free(distances);
+}
+
+void CSR_affichage(long int end_id){
+    int ed = find_node_index(g, end_id);
+    if(chemin[ed] == -1){
+        printf("%ld", end_id);
+        return;
+    }
+    CSR_affichage(chemin[ed]);
+    printf("->%ld", end_id);
 }
