@@ -7,10 +7,24 @@
 #include <limits.h>
 #include <math.h> //POUR INFINITY
 #include <time.h> //pour faire les benchmarks
+#include <string.h>
+
 #include "node.h"
 #include "tab.h"
 #include "CSRnode.h"
+/*
+* Structure pour stocker les timers et le nom d'algo associer
+* name : Nom de l'algo
+* time : Temps que l'algo a pris
+*/
+typedef struct algo_time {
+    char* name;
+    unsigned long time;
+} algo_time;
 
+//************************************
+//*         Variable globaux         *
+//************************************
 //graph: structure jsp comment expliquer autrement;
 extern node** graph;
 //graph: structure du graphe en CSR
@@ -24,6 +38,15 @@ extern long int *chemin;
 extern float *distances; // pile au lieu
 //int taille du noeud
 extern int n;
+
+// Variable globaux pour la recap
+
+// Nombre d'algo tester
+extern int nb_algo;
+// Dernier element timers
+extern int last;
+//Tableau qui contiendra tout les timers
+extern algo_time* timer_stack;
 
 //************************************
 //*  Fonction pour Struccure base    *
@@ -60,5 +83,43 @@ void init_CSR_var(char* name);
 */
 void free_CSR_var();
 
+/*
+* Affiche le chemin a prendre
+* @param end : Le noeud d'arriver
+*/
 void CSR_affichage(long int end);
+
+//************************************
+//*      Fonction pour Recap         *
+//************************************
+
+/*
+* Initialise un timer et remplis les champs
+*/
+void init_timer(algo_time* , char* name, unsigned long time);
+
+/*
+* Libere l'espace alloué a un timer
+*/
+void free_timer();
+
+/*
+* Initialise une premiere stack d'un element
+*/
+void init_timer_stack();
+
+/*
+* Ajoute un element dans la stack
+*/
+void add_timer(char* name, clock_t start, clock_t end);
+
+/*
+* Libere tout l'espace alloué pour la stack
+*/
+void free_timer_stack();
+
+/*
+* Affiche un tableau avec tout les algos et leurs temps
+*/
+void afficher_timer();
 #endif

@@ -18,6 +18,12 @@ float *distances = NULL; // pile au lieu
 //int taille du noeud
 int n;
 
+// Variable globaux pour la recap
+
+int nb_algo = 1;
+int last = 0;
+algo_time* timer_stack = NULL;
+
 //************************************
 //*  Fonction pour Struccure base    *
 //************************************
@@ -113,6 +119,9 @@ void free_CSR_var(){
     free(visited);
     free(chemin);
     free(distances);
+    visited = NULL;
+    chemin = NULL;
+    distances = NULL;
 }
 
 void CSR_affichage(long int end_id){
@@ -123,4 +132,64 @@ void CSR_affichage(long int end_id){
     }
     CSR_affichage(chemin[ed]);
     printf("->%ld", end_id);
+}
+
+//************************************
+//*      Fonction pour Recap         *
+//************************************
+
+void init_timer(algo_time* t, char* name, unsigned long time){
+    t->name = malloc(sizeof(char) * (strlen(name)+1));
+    if(t->name != NULL){
+        strcpy(t->name, name);
+    }
+    t->time = time;
+}
+
+void free_timer(algo_time* t){
+    if(t->name != NULL){
+        free(t->name);
+        t->name = NULL;
+    }
+}
+
+void init_timer_stack(){
+    timer_stack = malloc(nb_algo * sizeof(algo_time));
+}
+
+void add_timer(char* name, clock_t start, clock_t end){
+    if(last == nb_algo){
+        nb_algo += 1;
+        algo_time* tmp = realloc(timer_stack, nb_algo * sizeof(algo_time));
+        if(tmp == NULL){
+            for(int i = 0; i<last; i++) free_timer(&timer_stack[i]);
+            free(timer_stack);
+            return;
+        }
+        timer_stack = tmp;
+        tmp = NULL;
+    }
+    unsigned long time = ((double)(end - start));
+    init_timer(&timer_stack[last], name, time);
+    last += 1;
+}
+
+void free_timer_stack(){
+    for(int i = 0; i<last; i++) free_timer(&timer_stack[i]);
+    free(timer_stack);
+    timer_stack = NULL;
+}
+
+void afficher_timer(){
+    printf("\n%-20s | %-15s\n", "Nom d'algo", "Temps");
+    
+    printf("%.*s\n", 40, "========================================");
+
+    for (int i = 0; i < last; i++) {
+        // %-20s : chaîne sur 20 caractères, alignée à gauche
+        // %-10lu : entier sur 10 caractères, aligné à gauche
+        printf("%-20s | %-15lu\n", timer_stack[i].name, timer_stack[i].time);
+    }
+    
+    printf("%.*s\n\n", 40, "========================================");
 }

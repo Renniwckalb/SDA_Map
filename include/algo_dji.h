@@ -29,7 +29,7 @@ void CSR_init_djikstra(long int start_id);
 void CSR_djikstra(long int start_id, long int end_id);
 
 // Fonction de lancement et d'affichage des résultats
-void CSR_run_dji_algo(long int start, long int end);
+void CSR_run_djikstra(long int start, long int end);
 
 // Recherche naïve de la distance minimale (Baseline)
 int CSR_mindistd();

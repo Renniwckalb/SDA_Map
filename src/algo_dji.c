@@ -132,7 +132,7 @@ void CSR_djikstra(long int start_id, long int end_id) {
     }
 }
 
-void CSR_run_dji_algo(long int start, long int end) {
+void CSR_run_djikstra(long int start, long int end) {
     int end_idx = find_node_index(g, end);
     if (end_idx == -1) return;
 
