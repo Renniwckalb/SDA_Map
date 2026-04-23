@@ -17,7 +17,8 @@ extern float *f_dist;
 //fonction de calcule de
 // h(n) : racine carre (carre(xb - xn) + carre(yb-yn))
 float h(int id_start , int id_end);
-
+// Meme chose pour CSR
+float h_CSR(int id_start , int id_end);
 //une fonction qui Elle parcourt tous les sommets
 //et retourne l'indice du sommet non visité avec la plus petite distance connue depuis le départ.
 //si -1 y a plus d'enfant

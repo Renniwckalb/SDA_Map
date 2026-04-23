@@ -13,6 +13,12 @@ float h(int id_start , int id_end) {
     return sqrtf(x * x + y * y); //sqrtf pour les floats
 }
 
+float h_CSR(int id_start , int id_end) {
+    float x = g->nodes[id_end].x - g->nodes[id_start].x;
+    float y = g->nodes[id_end].y - g->nodes[id_start].y;
+    return sqrtf(x * x + y * y); //sqrtf pour les floats
+}
+
 //une fonction qui Elle parcourt tous les sommets
 //et retourne l'indice du sommet non visité avec la plus petite distance connue depuis le départ.
 //si -1 y a plus d'enfant
@@ -85,7 +91,7 @@ void run_astar_algo(long int start,long int end){
     int end_index = switch_id(end);
 
     printf("--- Résultat ASTAR ---\n");
-    if (distances[end_idx] == (float) INFINITY) {
+    if (distances[end_index] == (float) INFINITY) {
         printf("Aucun itinéraire trouvé.\n");
     } else {
         printf("Distance totale : %.2f m\n", distances[end_index]);
@@ -121,12 +127,12 @@ void CSR_min_enfant(int y_idx,int end_index){
     for (int i =0 ; i< nb_v; i++){
         int v_idx = find_node_index(g, voisins[i].end_id);
         if (v_idx == -1) continue;
-i
+
         if(!visited[v_idx]) {
             float new_dist = distances[y_idx] + voisins[i].distance;
             if(new_dist < distances[v_idx]){
                 distances[v_idx] = new_dist;
-                f_dist[v_idx] = new_dist + h(v_idx,end_index);
+                f_dist[v_idx] = new_dist + h_CSR(v_idx,end_index);
                 chemin[v_idx] = g->nodes[y_idx].id;
             }
         }
@@ -141,8 +147,8 @@ void CSR_init_astar (long int start_id, int e_id){
         chemin[i]=-1;
         visited[i]=0;
     }
-    distances[s_id]= 0.0f;
-    f_dist[s_id] = h(s_id,e_id);
+    distances[s_idx]= 0.0f;
+    f_dist[s_idx] = h_CSR(s_idx,e_id);
 }
 //fonction astar pour CSR
 void CSR_astar (long int start_id, long int end_id){
@@ -155,7 +161,7 @@ void CSR_astar (long int start_id, long int end_id){
         if (m == end_idx) break;
 
         put_visit(m);
-        CSR_min_enfantd(m,e_id);
+        CSR_min_enfant(m,end_idx);
     }
 }
 

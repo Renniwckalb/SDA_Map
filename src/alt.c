@@ -72,6 +72,38 @@ void dist_lmark(){
     fill_landmark(nord, 3);
 }
 
+void CSR_fill_landmark(long int lid, int l) {
+    CSR_init_djikstra(lid);
+    for (int i = 0; i < g->nb_nodes; i++) {
+        int m = CSR_mindistd();
+        if (m == -1 || distances[m] == (float)INFINITY) break;
+        put_visit(m);
+        CSR_min_enfantd(m);
+    }
+    for (int j = 0; j < g->nb_nodes; j++) {
+        landmark[l][j] = distances[j];
+    }
+}
+
+void CSR_dist_lmark() {
+    // Trouver les landmarks sur g->nodes
+    int west_idx=0, east_idx=0, sud_idx=0, nord_idx=0;
+    for (int i = 1; i < g->nb_nodes; i++) {
+        if (g->nodes[i].x < g->nodes[west_idx].x) west_idx = i;
+        if (g->nodes[i].x > g->nodes[east_idx].x) east_idx = i;
+        if (g->nodes[i].y < g->nodes[sud_idx].y)  sud_idx  = i;
+        if (g->nodes[i].y > g->nodes[nord_idx].y) nord_idx = i;
+    }
+    CSR_fill_landmark(g->nodes[east_idx].id, 0);
+    reset_var();
+    CSR_fill_landmark(g->nodes[sud_idx].id,  1);
+    reset_var();
+    CSR_fill_landmark(g->nodes[west_idx].id, 2);
+    reset_var();
+    CSR_fill_landmark(g->nodes[nord_idx].id, 3);
+    reset_var();
+}
+
 //fonction de h(n)
 //h(v,t)=max |d(l,t) − d(l,v)|; l∈L
 //v: sommet courant
@@ -186,7 +218,7 @@ void free_alt(){
 int CSR_mindista(){
     int minindex = -1;
     float min = (float) INFINITY;
-    for (int i =0;i< g->nb_edges;i++){
+    for (int i =0;i< g->nb_nodes;i++){
         if(!visited[i] && fl_dist[i] < min){
             minindex = i;
             min = fl_dist[i];
@@ -200,7 +232,7 @@ void CSR_min_enfanta(int y_idx,int end_index){
     int nb_v = get_nb_voisin(g, g->nodes[y_idx].id);
     CSR_relation* voisins = get_voisin(g, g->nodes[y_idx].id);
 
-    for (int i =0 ; i< taille; i++){
+    for (int i =0 ; i< nb_v; i++){
         int v_idx = find_node_index(g, voisins[i].end_id);
         if (v_idx == -1) continue;
 
@@ -216,15 +248,15 @@ void CSR_min_enfanta(int y_idx,int end_index){
 }
 
 void CSR_init_alt (long int start_id, int e_id){
-    int s_idx = find_node_index(g, start_id);
+    int s_idx = find_node_index(g, start_id); 
     for (int i =0; i< g->nb_nodes ; i++){
         distances[i] = (float)INFINITY;
         fl_dist[i] = (float)INFINITY;
         chemin[i]=-1;
         visited[i]=0;
     }
-    distances[s_id]=0.0f;
-    fl_dist[s_id] = h_alt(s_idx,e_id);
+    distances[s_idx]=0.0f;
+    fl_dist[s_idx] = h_alt(s_idx,e_id);
 }
 //fonction alt pour CSR
 void CSR_alt (long int start_id, long int end_id){
@@ -249,8 +281,7 @@ void CSR_run_alt_algo(long int start,long int end){
         landmark[i] = malloc(n * sizeof(float));
     }
     //application de alt
-    max_min();
-    dist_lmark();
+    CSR_dist_lmark();
     CSR_alt(start ,end );
     int end_idx = find_node_index(g, end);
     printf("--- Résultat CSR ASTAR ALT ---\n");

@@ -24,6 +24,9 @@ int nb_algo = 1;
 int last = 0;
 algo_time* timer_stack = NULL;
 
+// Tableau deux dimension pour paire de clé
+long int** key_tab = NULL;
+
 //************************************
 //*  Fonction pour Struccure base    *
 //************************************
@@ -81,25 +84,69 @@ void run_global_var(char* name){
     fclose(farret);
 
     //allocation de memoire
-    visited   = calloc(n, sizeof(int));
-    chemin    = malloc(n * sizeof(long int));
-    distances = malloc(n * sizeof(float));
+    init_global_var();
+}
+
+void init_global_var(){
+    if(visited) free(visited);
+    if(chemin) free(chemin);
+    if(distances) free(distances);
+
+    visited = malloc(sizeof(int) * n);
+    chemin = malloc(sizeof(long int) * n);
+    distances = malloc(sizeof(float) * n);
+
+    for(int i=0; i<n; i++) {
+        chemin[i] = -1;
+        distances[i] = INFINITY;
+    }
 }
 //libérer mémoire
 void free_var(){
-    free(graph);
-    graph = NULL;
+    // Libérer chaque node du graphe de base
+    if(graph){
+        for(int i = 0; i < n; i++){
+            if(graph[i]) destroy_node(&graph[i]); // ou free(graph[i]) selon ta structure
+        }
+        free(graph);
+        graph = NULL;
+    }
+    // Libérer le graphe CSR seulement s'il existe
+    if(g){
+        destroy_graph(g);
+        g = NULL;
+    }
+    free_global_var();
+}
 
-    free(visited);
-    visited = NULL;
+void free_global_var(){
+    if(visited){
+        free(visited);
+        visited = NULL;
+    }
+    if(chemin){
+        free(chemin);
+        chemin = NULL;
+    }
+    if(distances){
+        free(distances);
+        distances = NULL;
+    }
+}
 
-    free(chemin);
-    chemin = NULL;
+int nb_visited(){
+    int res = 0;
+    for(int i = 0; i<n; i++){
+        if(visited[i] == 1){
+            res++;
+        }
+    }
+    return res;
+}
 
-    free(distances);
-    distances = NULL;
-
-    n = 0;
+void reset_var(){
+    free_global_var();
+    init_global_var();
 }
 
 //************************************
@@ -109,19 +156,8 @@ void free_var(){
 // Utilitaires de gestion mémoire pour ces variables
 void init_CSR_var(char* name){
     g = load_graph(name);
-    visited = malloc(sizeof(int) * g->nb_nodes);
-    chemin = malloc(sizeof(long int) * g->nb_nodes);
-    distances = malloc(sizeof(float) * g->nb_nodes);
-}
-
-void free_CSR_var(){
-    destroy_graph(g);
-    free(visited);
-    free(chemin);
-    free(distances);
-    visited = NULL;
-    chemin = NULL;
-    distances = NULL;
+    n = g->nb_nodes;
+    init_global_var();
 }
 
 void CSR_affichage(long int end_id){
@@ -181,15 +217,43 @@ void free_timer_stack(){
 }
 
 void afficher_timer(){
-    printf("\n%-20s | %-15s\n", "Nom d'algo", "Temps");
+    printf("\n%-25s | %-15s\n", "Nom d'algo", "Temps");
     
     printf("%.*s\n", 40, "========================================");
 
     for (int i = 0; i < last; i++) {
         // %-20s : chaîne sur 20 caractères, alignée à gauche
         // %-10lu : entier sur 10 caractères, aligné à gauche
-        printf("%-20s | %-15lu\n", timer_stack[i].name, timer_stack[i].time);
+        printf("%-25s | %-15lu\n", timer_stack[i].name, timer_stack[i].time);
     }
     
     printf("%.*s\n\n", 40, "========================================");
+}
+
+//************************************
+//*      Fonction pour Clé           *
+//************************************
+
+void init_tab(int nb_key, char* name){
+    key_tab = malloc(nb_key * sizeof(long int*));
+    for(int i = 0; i < nb_key; i++){
+        key_tab[i]=malloc(sizeof(long int) * 2);
+    }
+
+    char pnode[256], parret[256];
+    sprintf(pnode, "./data/noeuds_%s.csv", name);
+    sprintf(parret, "./data/aretes_%s.csv", name);
+
+    // creation du node (ouverture et lecture)
+    FILE *fnode = fopen(pnode, "r");
+    FILE *farret = fopen(parret, "r");
+
+    if (!fnode || !farret) {
+        printf("ERREUR fichiers\n");
+        return;
+    }
+
+    //int nb = number_lines(fnode)-1;
+    fclose(fnode);
+    fclose(farret);
 }

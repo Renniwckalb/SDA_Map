@@ -64,8 +64,15 @@ void put_visit(int x);
 void affichage(long int end_id);
 //fonction d'initialisation
 void run_global_var(char* name);
+//Initialise les variables globeaux
+void init_global_var();
 //libérer mémoire
 void free_var();
+void free_global_var();
+//Renvoie le nombre de noeud visiter
+int nb_visited();
+
+void reset_var();
 
 //************************************
 //*        Fonction pour CSR         *
@@ -77,11 +84,6 @@ void free_var();
 * @param nb_nodes : nombre de noeuds 
 */
 void init_CSR_var(char* name);
-
-/*
-* Libere l'espace des variables globaux
-*/
-void free_CSR_var();
 
 /*
 * Affiche le chemin a prendre
@@ -101,7 +103,7 @@ void init_timer(algo_time* , char* name, unsigned long time);
 /*
 * Libere l'espace alloué a un timer
 */
-void free_timer();
+void free_timer(algo_time* t);
 
 /*
 * Initialise une premiere stack d'un element

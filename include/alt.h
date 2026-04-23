@@ -27,6 +27,9 @@ void fill_landmark(long int lid, int l);
 //fonction d'application de fill_landmark sur nos landmark
 void dist_lmark();
 
+//Meme chose qu'au dessus pour CSR
+void CSR_fill_landmark(long int lid, int l);
+void CSR_dist_lmark();
 //fonction de calcule de h(n)
 //h(v,t)=max |d(l,t) − d(l,v)|; l∈L
 //v: sommet courant
