@@ -162,13 +162,15 @@ void run_alt_algo(long int start,long int end){
     dist_lmark();
     alt (start ,end );
     int end_index = switch_id(end);
-    printf("a star alt :\n");
-    printf("Distance totale : %.2f\n", distances[end_index]);
-
-    //affichage du chemin le plus courts
-    printf("Itinéraire : ");
-    affichage(end);
-    printf("\n");
+    printf("--- Résultat ASTAR ALT ---\n");
+    if (distances[end_index] == (float) INFINITY) {
+        printf("Aucun itinéraire trouvé.\n");
+    } else {
+        printf("Distance totale : %.2f m\n", distances[end_index]);
+        printf("Itinéraire : ");
+        affichage(end);
+        printf("\n");
+    }
 }
 //libérer mémoire
 void free_alt(){
@@ -177,4 +179,87 @@ void free_alt(){
         free(landmark[i]);
     }
     free(landmark);
+}
+
+//CSR fonctions
+//fonction mindista de CSR
+int CSR_mindista(){
+    int minindex = -1;
+    float min = (float) INFINITY;
+    for (int i =0;i< g->nb_edges;i++){
+        if(!visited[i] && fl_dist[i] < min){
+            minindex = i;
+            min = fl_dist[i];
+        }
+    }
+    return minindex;
+}
+//fonction de min_enfanta de CSR
+void CSR_min_enfanta(int y_idx,int end_index){
+    // ACCÈS CSR : On récupère le bloc de voisins directement [cite: 33]
+    int nb_v = get_nb_voisin(g, g->nodes[y_idx].id);
+    CSR_relation* voisins = get_voisin(g, g->nodes[y_idx].id);
+
+    for (int i =0 ; i< taille; i++){
+        int v_idx = find_node_index(g, voisins[i].end_id);
+        if (v_idx == -1) continue;
+
+        if(!visited[v_idx]) {
+            float new_dist = voisins[i].distance + distances[y_idx];
+            if(new_dist < distances[v_idx]){
+                distances[v_idx] = new_dist;
+                fl_dist[v_idx] = new_dist + h_alt(v_idx,end_index);
+                chemin[v_idx] = g->nodes[y_idx].id;
+            }
+        }
+    }
+}
+
+void CSR_init_alt (long int start_id, int e_id){
+    int s_idx = find_node_index(g, start_id);
+    for (int i =0; i< g->nb_nodes ; i++){
+        distances[i] = (float)INFINITY;
+        fl_dist[i] = (float)INFINITY;
+        chemin[i]=-1;
+        visited[i]=0;
+    }
+    distances[s_id]=0.0f;
+    fl_dist[s_id] = h_alt(s_idx,e_id);
+}
+//fonction alt pour CSR
+void CSR_alt (long int start_id, long int end_id){
+    int end_idx = find_node_index(g, end_id);
+    CSR_init_alt (start_id, end_idx);
+    for (int i =0; i< g->nb_nodes ; i++){
+        int m = CSR_mindista();
+        if (distances[m] == (float) INFINITY || m == -1) break;
+        if (m == end_idx) break;
+
+        put_visit(m);
+        CSR_min_enfanta(m,end_idx);
+    }
+}
+
+//fonction pour lancer l'algo astar alt CSR
+void CSR_run_alt_algo(long int start,long int end){
+     //allocation de memoire
+    fl_dist = malloc(n * sizeof(float));
+    landmark = malloc(4 * sizeof(float*));
+    for (int i = 0; i < 4; i++){
+        landmark[i] = malloc(n * sizeof(float));
+    }
+    //application de alt
+    max_min();
+    dist_lmark();
+    CSR_alt(start ,end );
+    int end_idx = find_node_index(g, end);
+    printf("--- Résultat CSR ASTAR ALT ---\n");
+    if (distances[end_idx] == (float) INFINITY) {
+        printf("Aucun itinéraire trouvé.\n");
+    } else {
+        printf("Distance totale : %.2f m\n", distances[end_idx]);
+        printf("Itinéraire : ");
+        CSR_affichage(end);
+        printf("\n");
+    }
 }

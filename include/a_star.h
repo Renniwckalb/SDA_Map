@@ -37,4 +37,19 @@ void astar (long int start_id, long int end_id);
 void run_astar_algo(long int start,long int end);
 //libérer mémoire
 void free_star();
+
+//fonction mindist de CSR
+int CSR_mindist();
+
+//fonction de min_enfant de CSR
+void CSR_min_enfant(int y_idx,int end_index);
+
+//fonction init astar pour CSR
+void CSR_init_astar (long int start_id, int e_id);
+
+//fonction astar pour CSR
+void CSR_astar (long int start_id, long int end_id);
+
+//fonction pour lancer l'algo astar CSR
+void CSR_run_astar_algo(long int start,long int end);
 #endif

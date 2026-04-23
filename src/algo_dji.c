@@ -66,13 +66,15 @@ void run_dji_algo(long int start,long int end){
     //application de djikstra
     djikstra (start, end);
     int end_index = switch_id(end);
-    printf("Djikstra :\n");
-    printf("Distance totale : %.2f\n", distances[end_index]);
-
-    //affichage du chemin le plus courts
-    printf("Itinéraire : ");
-    affichage(end);
-    printf("\n");
+    printf("--- Résultat  Dijkstra ---\n");
+    if (distances[end_idx] == (float) INFINITY) {
+        printf("Aucun itinéraire trouvé.\n");
+    } else {
+        printf("Distance totale : %.2f m\n", distances[end_index]);
+        printf("Itinéraire : ");
+        affichage(end);
+        printf("\n");
+    }
 }
 
 int CSR_mindistd() {
@@ -114,7 +116,7 @@ void CSR_init_djikstra(long int start_id) {
         visited[i] = 0;
         chemin[i] = -1;
     }
-    if (s_idx != -1) distances[s_idx] = 0.0f;
+    distances[s_idx] = 0.0f;
 }
 
 void CSR_djikstra(long int start_id, long int end_id) {
@@ -122,10 +124,10 @@ void CSR_djikstra(long int start_id, long int end_id) {
     int end_idx = find_node_index(g, end_id);
 
     for (int i = 0; i < g->nb_nodes; i++) {
-        int m = CSR_mindistd(g);
+        int m = CSR_mindistd();
         if (m == -1 || distances[m] == (float) INFINITY) break;
         
-        visited[m] = 1; // Marquer comme extrait 
+        put_visit(m); // Marquer comme extrait
         if (m == end_idx) break; // Cible atteinte
 
         CSR_min_enfantd(m);

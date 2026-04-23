@@ -54,4 +54,16 @@ void alt (long int start_id, long int end_id);
 void run_alt_algo(long int start,long int end);
 //libérer mémoire
 void free_alt();
+//CSR fonctions
+//fonction mindista de CSR
+int CSR_mindista();
+//fonction de min_enfanta de CSR
+void CSR_min_enfanta(int y,int end_index);
+//fonction init alt pour CSR
+void CSR_init_alt (long int start_id, int e_id);
+//fonction alt pour CSR
+void CSR_alt (long int start_id, long int end_id);
+//fonction pour lancer l'algo astar alt CSR
+void CSR_run_alt_algo(long int start,long int end);
+
 #endif
