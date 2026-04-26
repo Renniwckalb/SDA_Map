@@ -109,12 +109,16 @@ void CSR_dist_lmark() {
 //v: sommet courant
 //t : sommet d'arrivé
 //l : landmark
-float h_alt(int v , int t) {
-    float max =0;
-    for (int l = 0; l < 4; l++)
-    {
-        float m = fabsf(landmark[l][t] - landmark[l][v]);
-        if(m > max) max = m;
+float h_alt(int v, int t) {
+    float max = 0.0f;
+    for (int l = 0; l < 4; l++) {
+        // d(l,t) - d(l,v) : si le landmark est "derriere" v, borne inferieure sur dist(v,t)
+        float m1 = landmark[l][t] - landmark[l][v];
+        // d(l,v) - d(l,t) : symetrique
+        float m2 = landmark[l][v] - landmark[l][t];
+
+        if (m1 > max) max = m1;
+        if (m2 > max) max = m2;
     }
     return max;
 }

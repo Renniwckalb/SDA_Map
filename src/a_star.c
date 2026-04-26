@@ -1,6 +1,8 @@
 #include "a_star.h"
 #include "global_var.h"
 
+#define DEG_TO_M 111320.0f
+
 float *f_dist;
 
 //les fonctions
@@ -8,14 +10,16 @@ float *f_dist;
 //fonction de h(n)
 //racine carre (carre(xb - xn) + carre(yb-yn))
 float h(int id_start , int id_end) {
-    float x =graph[id_end]->x - graph[id_start]->x ;
-    float y = graph[id_end]->y - graph[id_start]->y ;
+    float x = (graph[id_end]->x - graph[id_start]->x) * DEG_TO_M;
+    float lat_rad = graph[id_start]->y * (M_PI / 180.0f);
+    float y = (graph[id_end]->y - graph[id_start]->y) * DEG_TO_M * cosf(lat_rad);
     return sqrtf(x * x + y * y); //sqrtf pour les floats
 }
 
 float h_CSR(int id_start , int id_end) {
-    float x = g->nodes[id_end].x - g->nodes[id_start].x;
-    float y = g->nodes[id_end].y - g->nodes[id_start].y;
+    float x = (g->nodes[id_end].x - g->nodes[id_start].x) * DEG_TO_M;
+    float lat_rad = g->nodes[id_start].y * (M_PI / 180.0f);
+    float y = (g->nodes[id_end].y - g->nodes[id_start].y) * DEG_TO_M *  cosf(lat_rad);
     return sqrtf(x * x + y * y); //sqrtf pour les floats
 }
 

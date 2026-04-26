@@ -14,12 +14,17 @@
 #include "CSRnode.h"
 /*
 * Structure pour stocker les timers et le nom d'algo associer
-* name : Nom de l'algo
-* time : Temps que l'algo a pris
+* name     : Nom de l'algo
+* time     : Temps que l'algo a pris
+* start_id : Noeud de depart
+* end_id   : Noeud d'arriver 
 */
 typedef struct algo_time {
     char* name;
     unsigned long time;
+    long int start_id;
+    long int end_id;
+    int visited;
 } algo_time;
 
 //************************************
@@ -45,9 +50,11 @@ extern int n;
 extern int nb_algo;
 // Dernier element timers
 extern int last;
-//Tableau qui contiendra tout les timers
+// Tableau qui contiendra tout les timers
 extern algo_time* timer_stack;
 
+// Tableau qui stocke l'ensemble des noeuds
+extern long int** key_tab;
 //************************************
 //*  Fonction pour Struccure base    *
 //************************************
@@ -68,10 +75,11 @@ void run_global_var(char* name);
 void init_global_var();
 //libérer mémoire
 void free_var();
+//libere tout les variables globaux
 void free_global_var();
 //Renvoie le nombre de noeud visiter
 int nb_visited();
-
+//Reset les variables globaux
 void reset_var();
 
 //************************************
@@ -98,7 +106,7 @@ void CSR_affichage(long int end);
 /*
 * Initialise un timer et remplis les champs
 */
-void init_timer(algo_time* , char* name, unsigned long time);
+void init_timer(algo_time* , char* name, unsigned long time, long int start_id, long int end_id, int visited);
 
 /*
 * Libere l'espace alloué a un timer
@@ -113,7 +121,7 @@ void init_timer_stack();
 /*
 * Ajoute un element dans la stack
 */
-void add_timer(char* name, clock_t start, clock_t end);
+void add_timer(char* name, clock_t start, clock_t end, long int start_id, long int end_id, int visited);
 
 /*
 * Libere tout l'espace alloué pour la stack
@@ -124,4 +132,28 @@ void free_timer_stack();
 * Affiche un tableau avec tout les algos et leurs temps
 */
 void afficher_timer();
+
+/*
+* Exporte les resultats du benchmark dans un fichier CSV
+* @param filename : Nom du fichier de sortie (ex: "benchmark.csv")
+*/
+void export_timer_csv(char* filename);
+
+//************************************
+//*      Fonction pour Clé           *
+//************************************
+
+/*
+* Initialise le tableau des cles
+* @param nb_key : Nombre de paire de clé dans le tableau
+*/
+void init_key_tab(int nb_key);
+
+/*
+* Libere la table de clé
+* @param nb_key : Nombre de paire de clé dans le tableau
+*/
+void free_key_tab(int nb_key);
+
+
 #endif
