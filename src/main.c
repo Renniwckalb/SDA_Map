@@ -96,7 +96,7 @@ int main(){
     }
 
     afficher_timer();
-    export_timer_csv("benchmark.csv");
+    export_timer_csv("recap/benchmark.csv");
 
     free_timer_stack();
     free_key_tab(nb_key);

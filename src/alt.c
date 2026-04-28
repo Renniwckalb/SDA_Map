@@ -186,7 +186,7 @@ void alt (long int start_id, long int end_id){
 
 //la fonction main
 //fonction pour lancer l'algo
-void run_alt_algo(long int start,long int end){
+void run_alt_algo(long int start, long int end){
     //allocation de memoire
     fl_dist = malloc(n * sizeof(float));
     landmark = malloc(4 * sizeof(float*));
