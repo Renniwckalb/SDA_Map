@@ -6,7 +6,7 @@
 
 int main(){
     // Variable a modifier pour les test
-    char* name = "villetaneuse"; 
+    char* name = "seine-saint-denis"; 
     int nb_key = 5;
 
     clock_t start = clock();
@@ -18,11 +18,11 @@ int main(){
     init_timer_stack();
     run_global_var(name);
     init_key_tab(nb_key);
-
+    
     for(int i = 0; i<nb_key; i++){
         long int start_id = key_tab[i][0]; 
         long int end_id = key_tab[i][1];
-
+        
         // Djikstra
         start = clock();
         run_dji_algo(start_id, end_id);
@@ -60,8 +60,7 @@ int main(){
     */
 
     // Initialisation des variables globaux
-    init_CSR_var("villetaneuse");
-
+    init_CSR_var(name);
     for(int i = 0; i<nb_key; i++){
         long int start_id = key_tab[i][0]; 
         long int end_id = key_tab[i][1];
