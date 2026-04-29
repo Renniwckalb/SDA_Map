@@ -60,7 +60,7 @@ typedef struct CSR_graph {
 * @param f : le fichier a compter le nombre de ligne
 * @return  : nombre de ligne du fichier f
 */
-int number_line(FILE* f);
+int CSR_number_line(FILE* f);
 
 /* 
 * Fonction de comparaison pour trier par ID
