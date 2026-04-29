@@ -359,7 +359,7 @@ void run_ch(long int start, long int end)
     }
     else
     {
-        printf("CH :\n");
+        printf("--- Résultat CH ---\n");
         printf("Distance totale : %.2f\n", meilleur);
         printf("Noeud jonction  : %ld (rank %d)\n",
         graph[jonction]->id, graph[jonction]->rank);
@@ -369,30 +369,31 @@ void run_ch(long int start, long int end)
 }
 //liberation de memoire
 void free_ch(){
-    free(dist_forward);
-    free(dist_backward);
-    free(ch_forward);
-    free(ch_backward);
+    if(dist_forward) { free(dist_forward); dist_forward = NULL; }
+    if(dist_backward) { free(dist_backward); dist_backward = NULL; }
+    if(ch_forward) { free(ch_forward); ch_forward = NULL; }
+    if(ch_backward) { free(ch_backward); ch_backward = NULL; }
 }
 
 /*
     * Partie Structure CSR
     */
 
-int CSR_estimate_shortcuts(int v_idx){
+int CSR_estimate_shortcuts(int v_idx) {
+    if (v_idx < 0 || v_idx >= g->nb_nodes) return 0;
+
     int count = 0;
-    int nb_v = get_nb_voisin(g, g->nodes[v_idx].id);
-    CSR_relation* voisins = get_voisin(g, g->nodes[v_idx].id);
-    for (int i = 0; i < nb_v; i++)
-    {
-        int u_idx = find_node_index(g, voisins[i].end_id);
-        if (u_idx == -1 || graph[u_idx]->contracte)
-            continue;
-        for (int j = i + 1; j < nb_v; j++)
-        {
-            int w_idx = find_node_index(g, voisins[j].end_id);
-            if (w_idx == -1 || graph[w_idx]->contracte)
-                continue;
+    int start = g->offsets[v_idx];
+    int end   = g->offsets[v_idx + 1];
+    
+    for (int i = start; i < end; i++) {
+        int u_idx = find_node_index(g, g->all_edges[i].end_id);
+        if (u_idx == -1 || contracte[u_idx]) continue;
+
+        for (int j = i + 1; j < end; j++) {
+            int w_idx = find_node_index(g, g->all_edges[j].end_id);
+            
+            if (w_idx == -1 || contracte[w_idx]) continue;
 
             count++;
         }
@@ -404,7 +405,6 @@ void CSR_affect_rank() {
     contracte = calloc(g->nb_nodes, sizeof(int));
     int *importance = malloc(g->nb_nodes * sizeof(int));
     int *order      = malloc(g->nb_nodes * sizeof(int));
-
     for (int i = 0; i < g->nb_nodes; i++) {
         int deg       = get_nb_voisin(g, g->nodes[i].id);
         int shortcuts = CSR_estimate_shortcuts(i);
@@ -419,10 +419,12 @@ void CSR_affect_rank() {
             }
         }
     }
+    printf("fin boucle 2\n"); fflush(stdout);
     for (int i = 0; i < g->nb_nodes; i++) rank_ch[order[i]] = i;
-
+    printf("fin boucle 3\n"); fflush(stdout);
     free(importance);
     free(order);
+    printf("end\n"); fflush(stdout);
 }
 // -------------------------------------------------------
 // chemiin_CH()
@@ -595,10 +597,18 @@ void CSR_reconstruire_chemin(int jonction,long int *ch_f, long int *ch_b) {
 }
 
 void CSR_run_ch(long int start, long int end) {
-    dist_forward  = malloc(g->nb_nodes * sizeof(float));
+
+    dist_forward = malloc(g->nb_nodes * sizeof(float));
     dist_backward = malloc(g->nb_nodes * sizeof(float));
     ch_f = malloc(g->nb_nodes * sizeof(long int));
     ch_b = malloc(g->nb_nodes * sizeof(long int));
+
+    for (int i = 0; i < g->nb_nodes; i++) {
+        dist_forward[i] = (float)INFINITY;
+        dist_backward[i] = (float)INFINITY;
+        ch_f[i] = -1;
+        ch_b[i] = -1;
+    }
 
     // FORWARD
     CSR_recherche_up(start);
@@ -628,16 +638,36 @@ void CSR_run_ch(long int start, long int end) {
     if (jonction == -1) {
         printf("CH CSR : aucun chemin trouve entre %ld et %ld\n", start, end);
     } else {
-        printf("CH CSR :\nDistance totale : %.2f\nNoeud jonction : %ld (rank %d)\nItineraire : ",
-            meilleur, g->nodes[jonction].id, rank_ch[jonction]);
-        CSR_reconstruire_chemin(jonction,ch_f, ch_b);
-    }
+        printf("--- Résultat CSR CH ---\n");
+        printf("Distance totale : %.2f m\n", meilleur);
+        printf("Noeud jonction : %ld\n", g->nodes[jonction].id);
+        printf("Itineraire : ");
 
-    free(dist_forward); free(dist_backward);
-    free(ch_f); free(ch_b);
+        // Remontée vers le départ (Forward)
+        int actuel = jonction;
+        while (actuel != -1) {
+            printf("%ld ", g->nodes[actuel].id);
+            long int parent_id = ch_f[actuel];
+            if (parent_id == -1) break;
+            actuel = find_node_index(g, parent_id);
+            if (actuel != -1) printf("<- ");
+        }
+
+        // On pourrait ajouter la partie Backward ici de la même manière
+        printf("\n");
+    }
+    fflush(stdout);
 }
 
 void CSR_free_ch() {
-    free(rank_ch);   rank_ch   = NULL;
-    free(contracte); contracte = NULL;
+    if(dist_forward) { free(dist_forward); dist_forward = NULL; }
+    if(dist_backward) { free(dist_backward); dist_backward = NULL; }
+    if(ch_f) { free(ch_f); ch_f = NULL; }
+    if(ch_b) { free(ch_b); ch_b = NULL; }
+}
+
+void CSR_full_cleanup_ch() {
+    CSR_free_ch();
+    if (rank_ch) { free(rank_ch); rank_ch = NULL; }
+    if (contracte) { free(contracte); contracte = NULL; }
 }

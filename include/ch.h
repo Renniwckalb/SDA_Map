@@ -12,6 +12,7 @@ extern long int *ch_backward;
 
 extern long int *ch_f;
 extern long int *ch_b;
+
 extern int *contracte;
 extern int *rank_ch;
 
@@ -85,4 +86,5 @@ jonction = noeud qui minimise dist_forward + dist_backward
  affichage distance + chemin */
 void CSR_run_ch(long int start, long int end);
 void CSR_free_ch();
+void CSR_full_cleanup_ch();
 #endif

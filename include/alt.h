@@ -59,6 +59,7 @@ void run_pre();
 //fonction pour lancer l'algo
 void run_alt_algo(long int start,long int end);
 //libérer mémoire
+void free_fl();
 void free_alt();
 //CSR fonctions
 //fonction mindista de CSR

@@ -54,7 +54,7 @@ int main(){
         add_timer("A star alternative", start, end, start_id, end_id, nb_visited());
         printf("%d\n", nb_visited());
         reset_var();
-        free_alt();
+        free_fl();
         printf("======================\n");
 
         //CH
@@ -65,14 +65,17 @@ int main(){
         printf("%d\n", nb_visited());
         reset_var();
         free_ch();
+        fflush(stdout);
         printf("======================\n");
     }
+    free_alt();
     free_var();
-    
+
     /*
     * Partie Structure CSR
     */
 
+    printf("--- PARTIE CSR ---\n");
     // Initialisation des variables globaux
     init_CSR_var("villetaneuse");
     CSR_affect_rank();
@@ -80,7 +83,7 @@ int main(){
     CSR_run_pre();
 
     for(int i = 0; i<nb_key; i++){
-
+        printf("fait5");
         long int start_id = key_tab[i][0];
         long int end_id = key_tab[i][1];
 
@@ -109,7 +112,7 @@ int main(){
         printf("%d\n", nb_visited());
         add_timer("A star alternative CSR", start, end, start_id, end_id, nb_visited());
         reset_var();
-        free_alt();
+        free_fl();
         printf("======================\n");
 
         //CH CSR
@@ -128,6 +131,8 @@ int main(){
 
     free_timer_stack();
     free_key_tab(nb_key);
+    free_alt();
+    CSR_full_cleanup_ch();
     free_var();
     return 0;
 }

@@ -21,10 +21,11 @@ int main(){
     // Initialisation des variables globaux
     init_timer_stack();
     run_global_var(name);
+    run_tas_pre();
     init_key_tab(nb_key);
 
     for(int i = 0; i<nb_key; i++){
-        long int start_id = key_tab[i][0]; 
+        long int start_id = key_tab[i][0];
         long int end_id = key_tab[i][1];
 
         // Tas Djikstra
@@ -47,7 +48,6 @@ int main(){
         printf("======================\n");
         
         //Tas A star alt
-        run_tas_pre();
         start = clock();
         run_tas_alt_algo(start_id, end_id);
         end = clock();
@@ -58,14 +58,14 @@ int main(){
         printf("======================\n");
 
         //Tas CH
-       /* start = clock();
+        start = clock();
         run_tas_ch(start_id, end_id);
         end = clock();
         add_timer("CH", start, end, start_id, end_id, nb_visited());
         printf("%d\n", nb_visited());
         reset_var();
         free_tas_ch();
-        printf("======================\n");*/
+        printf("======================\n");
     }
     
     free_var();
@@ -111,7 +111,7 @@ int main(){
         printf("======================\n");
 
         //Tas CH
-       /* start = clock();
+    /* start = clock();
         run_ch(start_id, end_id);
         end = clock();
         add_timer("CH", start, end, start_id, end_id, nb_visited());

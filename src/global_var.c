@@ -198,6 +198,8 @@ void free_timer(algo_time* t){
 }
 
 void init_timer_stack(){
+    last = 0;
+    nb_algo = 100;
     timer_stack = malloc(nb_algo * sizeof(algo_time));
 }
 

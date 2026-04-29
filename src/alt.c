@@ -213,12 +213,18 @@ void run_alt_algo(long int start,long int end){
     }
 }
 //libérer mémoire
-void free_alt(){
+void free_fl(){
     free(fl_dist);
-    for (int i = 0; i < 4; i++){
-        free(landmark[i]);
+    fl_dist = NULL;
+}
+void free_alt(){
+    if (landmark != NULL) {
+        for (int i = 0; i < 4; i++) {
+            if (landmark[i] != NULL) free(landmark[i]);
+        }
+        free(landmark);
+        landmark = NULL;
     }
-    free(landmark);
 }
 
 //CSR fonctions
