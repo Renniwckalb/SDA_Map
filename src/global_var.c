@@ -3,10 +3,10 @@
 #include "CSRnode.h"
 #include "tab.h"
 //graph: structure jsp comment expliquer autrement;
-node** graph;
+node** graph = NULL;
 
 //Graphe principal en CSR 
-CSR_graph* g;
+CSR_graph* g = NULL;
 
 // tableau pour stocker les sommets visité des neouds l'indice represente le id du node
 //0 : non visité / 1: visité
@@ -16,13 +16,16 @@ long int *chemin = NULL;
 //distance du chemin parcourus
 float *distances = NULL; // pile au lieu
 //int taille du noeud
-int n;
+int n = 0;
 
 // Variable globaux pour la recap
 
 int nb_algo = 1;
 int last = 0;
 algo_time* timer_stack = NULL;
+
+// Tableau deux dimension pour paire de clé
+long int** key_tab = NULL;
 
 //************************************
 //*  Fonction pour Struccure base    *
@@ -45,9 +48,11 @@ int switch_id (long int lid){
 void put_visit(int x){
     visited [x] = 1;
 }
+
 //fonction d'affichage du chemin le plus courts
 void affichage(long int end_id){
     int ed = switch_id(end_id);
+    if(ed == -1) return;
     if(chemin[ed] == -1){
         printf("%ld", end_id);
         return;
@@ -55,6 +60,7 @@ void affichage(long int end_id){
     affichage(chemin[ed]);
     printf("->%ld", end_id);
 }
+
 //fonction d'initialisation
 void run_global_var(char* name){
 
@@ -81,25 +87,70 @@ void run_global_var(char* name){
     fclose(farret);
 
     //allocation de memoire
-    visited   = calloc(n, sizeof(int));
-    chemin    = malloc(n * sizeof(long int));
-    distances = malloc(n * sizeof(float));
+    init_global_var();
 }
+
+void init_global_var(){
+    if(visited) free(visited);
+    if(chemin) free(chemin);
+    if(distances) free(distances);
+
+    visited = calloc(n, sizeof(int));
+    chemin = malloc(sizeof(long int) * n);
+    distances = malloc(sizeof(float) * n);
+
+    for(int i=0; i<n; i++) {
+        chemin[i] = -1;
+        distances[i] = INFINITY;
+    }
+}
+
 //libérer mémoire
 void free_var(){
-    free(graph);
-    graph = NULL;
+    // Libérer chaque node du graphe de base
+    if(graph){
+        for(int i = 0; i < n; i++){
+            if(graph[i]) destroy_node(&graph[i]);
+        }
+        free(graph);
+        graph = NULL;
+    }
+    // Libérer le graphe CSR seulement s'il existe
+    if(g){
+        destroy_graph(g);
+        g = NULL;
+    }
+    free_global_var();
+}
 
-    free(visited);
-    visited = NULL;
+void free_global_var(){
+    if(visited){
+        free(visited);
+        visited = NULL;
+    }
+    if(chemin){
+        free(chemin);
+        chemin = NULL;
+    }
+    if(distances){
+        free(distances);
+        distances = NULL;
+    }
+}
 
-    free(chemin);
-    chemin = NULL;
+int nb_visited(){
+    int res = 0;
+    for(int i = 0; i<n; i++){
+        if(visited[i] == 1){
+            res++;
+        }
+    }
+    return res;
+}
 
-    free(distances);
-    distances = NULL;
-
-    n = 0;
+void reset_var(){
+    free_global_var();
+    init_global_var();
 }
 
 //************************************
@@ -109,23 +160,13 @@ void free_var(){
 // Utilitaires de gestion mémoire pour ces variables
 void init_CSR_var(char* name){
     g = load_graph(name);
-    visited = malloc(sizeof(int) * g->nb_nodes);
-    chemin = malloc(sizeof(long int) * g->nb_nodes);
-    distances = malloc(sizeof(float) * g->nb_nodes);
-}
-
-void free_CSR_var(){
-    destroy_graph(g);
-    free(visited);
-    free(chemin);
-    free(distances);
-    visited = NULL;
-    chemin = NULL;
-    distances = NULL;
+    n = g->nb_nodes;
+    init_global_var();
 }
 
 void CSR_affichage(long int end_id){
     int ed = find_node_index(g, end_id);
+    if(ed == -1) return;
     if(chemin[ed] == -1){
         printf("%ld", end_id);
         return;
@@ -138,12 +179,15 @@ void CSR_affichage(long int end_id){
 //*      Fonction pour Recap         *
 //************************************
 
-void init_timer(algo_time* t, char* name, unsigned long time){
+void init_timer(algo_time* t, char* name, unsigned long time, long int start_id, long int end_id, int visited){
     t->name = malloc(sizeof(char) * (strlen(name)+1));
     if(t->name != NULL){
         strcpy(t->name, name);
     }
     t->time = time;
+    t->start_id = start_id;
+    t->end_id = end_id;
+    t->visited = visited;
 }
 
 void free_timer(algo_time* t){
@@ -157,7 +201,7 @@ void init_timer_stack(){
     timer_stack = malloc(nb_algo * sizeof(algo_time));
 }
 
-void add_timer(char* name, clock_t start, clock_t end){
+void add_timer(char* name, clock_t start, clock_t end, long int start_id, long int end_id, int visited){
     if(last == nb_algo){
         nb_algo += 1;
         algo_time* tmp = realloc(timer_stack, nb_algo * sizeof(algo_time));
@@ -170,26 +214,91 @@ void add_timer(char* name, clock_t start, clock_t end){
         tmp = NULL;
     }
     unsigned long time = ((double)(end - start));
-    init_timer(&timer_stack[last], name, time);
+    init_timer(&timer_stack[last], name, time, start_id, end_id, visited);
     last += 1;
 }
 
 void free_timer_stack(){
-    for(int i = 0; i<last; i++) free_timer(&timer_stack[i]);
+    for(int i=0; i<last; i++) free_timer(&timer_stack[i]);
     free(timer_stack);
     timer_stack = NULL;
 }
 
 void afficher_timer(){
-    printf("\n%-20s | %-15s\n", "Nom d'algo", "Temps");
+    printf("\n%-25s | %-15s | %-15s | %-15s\n", "Nom d'algo", "Temps", "Depart", "Arriver");
     
-    printf("%.*s\n", 40, "========================================");
+    for(int i=0; i<90; i++){
+        printf("=");
+    }
+    printf("\n");
 
-    for (int i = 0; i < last; i++) {
+    for (int i=0; i<last; i++) {
         // %-20s : chaîne sur 20 caractères, alignée à gauche
         // %-10lu : entier sur 10 caractères, aligné à gauche
-        printf("%-20s | %-15lu\n", timer_stack[i].name, timer_stack[i].time);
+        printf("%-25s | %-15lu | %-15ld | %-15ld | %-5d\n", 
+            timer_stack[i].name, 
+            timer_stack[i].time, 
+            timer_stack[i].start_id, 
+            timer_stack[i].end_id,
+            timer_stack[i].visited
+        );
     }
     
-    printf("%.*s\n\n", 40, "========================================");
+    for(int i=0; i<90; i++){
+        printf("=");
+    }
+    printf("\n");
+}
+
+void export_timer_csv(char* filename){
+    FILE* f = fopen(filename, "w");
+    if(!f){
+        printf("ERREUR: impossible d'ouvrir %s\n", filename);
+        return;
+    }
+    fprintf(f, "algo,temps_clocks,depart,arriver,visite\n");
+    for(int i = 0; i < last; i++){
+        fprintf(f, "%s,%lu,%ld,%ld,%d\n",
+            timer_stack[i].name,
+            timer_stack[i].time,
+            timer_stack[i].start_id,
+            timer_stack[i].end_id,
+            timer_stack[i].visited
+        );
+    }
+    fclose(f);
+    printf("Benchmark exporte dans : %s\n", filename);
+}
+
+//************************************
+//*      Fonction pour Clé           *
+//************************************
+
+void init_key_tab(int nb_key){
+    key_tab = malloc(nb_key * sizeof(long int*));
+    srand(42);
+
+    long int randStart = 0;
+    long int randEnd = 0;
+
+    for(int i = 0; i < nb_key; i++){
+        key_tab[i]=malloc(sizeof(long int) * 2);
+        randStart = graph[rand() % n]->id;
+        randEnd = graph[rand() % n]->id;
+        while (randStart == randEnd){
+            randEnd = graph[rand() % n]->id;
+        }
+        key_tab[i][0] = randStart;
+        key_tab[i][1] = randEnd;
+        printf("%ld / %ld\n", key_tab[i][0], key_tab[i][1]);
+    }
+}
+
+void free_key_tab(int nb_key){
+    for(int i = 0; i<nb_key; i++){
+        free(key_tab[i]);
+        key_tab[i] = NULL;
+    }
+    free(key_tab);
+    key_tab = NULL;
 }

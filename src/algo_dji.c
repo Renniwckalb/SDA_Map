@@ -67,7 +67,7 @@ void run_dji_algo(long int start,long int end){
     djikstra (start, end);
     int end_index = switch_id(end);
     printf("--- Résultat  Dijkstra ---\n");
-    if (distances[end_idx] == (float) INFINITY) {
+    if (distances[end_index] == (float) INFINITY) {
         printf("Aucun itinéraire trouvé.\n");
     } else {
         printf("Distance totale : %.2f m\n", distances[end_index]);

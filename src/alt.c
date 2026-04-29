@@ -72,19 +72,56 @@ void dist_lmark(){
     fill_landmark(nord, 3);
 }
 
+void CSR_fill_landmark(long int lid, int l) {
+    CSR_init_djikstra(lid);
+    for (int i = 0; i < g->nb_nodes; i++) {
+        int m = CSR_mindistd();
+        if (m == -1 || distances[m] == (float)INFINITY) break;
+        put_visit(m);
+        CSR_min_enfantd(m);
+    }
+    for (int j = 0; j < g->nb_nodes; j++) {
+        landmark[l][j] = distances[j];
+    }
+}
+
+void CSR_dist_lmark() {
+    // Trouver les landmarks sur g->nodes
+    int west_idx=0, east_idx=0, sud_idx=0, nord_idx=0;
+    for (int i = 1; i < g->nb_nodes; i++) {
+        if (g->nodes[i].x < g->nodes[west_idx].x) west_idx = i;
+        if (g->nodes[i].x > g->nodes[east_idx].x) east_idx = i;
+        if (g->nodes[i].y < g->nodes[sud_idx].y)  sud_idx  = i;
+        if (g->nodes[i].y > g->nodes[nord_idx].y) nord_idx = i;
+    }
+    CSR_fill_landmark(g->nodes[east_idx].id, 0);
+    reset_var();
+    CSR_fill_landmark(g->nodes[sud_idx].id,  1);
+    reset_var();
+    CSR_fill_landmark(g->nodes[west_idx].id, 2);
+    reset_var();
+    CSR_fill_landmark(g->nodes[nord_idx].id, 3);
+    reset_var();
+}
+
 //fonction de h(n)
 //h(v,t)=max |d(l,t) − d(l,v)|; l∈L
 //v: sommet courant
 //t : sommet d'arrivé
 //l : landmark
 float h_alt(int v , int t) {
-    float max =0;
-    for (int l = 0; l < 4; l++)
-    {
-        float m = fabsf(landmark[l][t] - landmark[l][v]);
-        if(m > max) max = m;
+    float max = 0.0f;
+    for (int l = 0; l < 4; l++) {
+        // d(l,t) - d(l,v) : si le landmark est "derriere" v, borne inferieure sur dist(v,t)
+        float m1 = landmark[l][t] - landmark[l][v];
+        // d(l,v) - d(l,t) : symetrique
+        float m2 = landmark[l][v] - landmark[l][t];
+
+        if (m1 > max) max = m1;
+        if (m2 > max) max = m2;
     }
     return max;
+
 }
 
 
@@ -147,12 +184,8 @@ void alt (long int start_id, long int end_id){
         min_enfanta(m,e_id);
     }
 }
-
-//la fonction main
-//fonction pour lancer l'algo
-void run_alt_algo(long int start,long int end){
-    //allocation de memoire
-    fl_dist = malloc(n * sizeof(float));
+//fonction d'inisialisation de pretretement
+void run_pre(){
     landmark = malloc(4 * sizeof(float*));
     for (int i = 0; i < 4; i++){
         landmark[i] = malloc(n * sizeof(float));
@@ -160,6 +193,12 @@ void run_alt_algo(long int start,long int end){
     //application de alt
     max_min();
     dist_lmark();
+}
+//la fonction main
+//fonction pour lancer l'algo
+void run_alt_algo(long int start,long int end){
+    //allocation de memoire
+    fl_dist = malloc(n * sizeof(float));
     alt (start ,end );
     int end_index = switch_id(end);
     printf("--- Résultat ASTAR ALT ---\n");
@@ -200,7 +239,7 @@ void CSR_min_enfanta(int y_idx,int end_index){
     int nb_v = get_nb_voisin(g, g->nodes[y_idx].id);
     CSR_relation* voisins = get_voisin(g, g->nodes[y_idx].id);
 
-    for (int i =0 ; i< taille; i++){
+    for (int i =0 ; i< nb_v; i++){
         int v_idx = find_node_index(g, voisins[i].end_id);
         if (v_idx == -1) continue;
 
@@ -223,8 +262,8 @@ void CSR_init_alt (long int start_id, int e_id){
         chemin[i]=-1;
         visited[i]=0;
     }
-    distances[s_id]=0.0f;
-    fl_dist[s_id] = h_alt(s_idx,e_id);
+    distances[s_idx]=0.0f;
+    fl_dist[s_idx] = h_alt(s_idx,e_id);
 }
 //fonction alt pour CSR
 void CSR_alt (long int start_id, long int end_id){
@@ -239,19 +278,19 @@ void CSR_alt (long int start_id, long int end_id){
         CSR_min_enfanta(m,end_idx);
     }
 }
-
+//fonction d'inisialisation de pretretement pour CSR
+void CSR_run_pre(){
+    landmark = malloc(4 * sizeof(float*));
+    for (int i = 0; i < 4; i++){
+        landmark[i] = malloc(g->nb_nodes * sizeof(float));
+    }
+    //application de alt
+    CSR_dist_lmark();
+}
 //fonction pour lancer l'algo astar alt CSR
 void CSR_run_alt_algo(long int start,long int end){
      //allocation de memoire
-    fl_dist = malloc(n * sizeof(float));
-    landmark = malloc(4 * sizeof(float*));
-    for (int i = 0; i < 4; i++){
-        landmark[i] = malloc(n * sizeof(float));
-    }
-    //application de alt
-    max_min();
-    dist_lmark();
-    CSR_alt(start ,end );
+    fl_dist = malloc(g->nb_nodes * sizeof(float));
     int end_idx = find_node_index(g, end);
     printf("--- Résultat CSR ASTAR ALT ---\n");
     if (distances[end_idx] == (float) INFINITY) {

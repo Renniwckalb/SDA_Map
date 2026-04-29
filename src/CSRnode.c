@@ -165,7 +165,7 @@ CSR_relation* get_voisin(CSR_graph* g, long int node){
     if(node_id != -1){
         return &(g->all_edges[g->offsets[node_id]]);
     }
-    return NULL;    
+    return NULL;
 }
 
 void afficher_graph(CSR_graph* g){
@@ -186,9 +186,9 @@ void afficher_graph(CSR_graph* g){
         }
         else{
             //Exemple pour recuperer les autres voisins
-            CSR_relation* voisin = get_voisin(g, g->nodes[i].id);           
+            CSR_relation* voisin = get_voisin(g, g->nodes[i].id);
             for(int i = 0; i<nb; i++){
-                printf("  -> Voisin: ID %ld | Distance: %.2f\n", 
+                printf("  -> Voisin: ID %ld | Distance: %.2f\n",
                         voisin[i].end_id, 
                         voisin[i].distance);
             }

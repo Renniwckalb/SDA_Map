@@ -27,6 +27,9 @@ void fill_landmark(long int lid, int l);
 //fonction d'application de fill_landmark sur nos landmark
 void dist_lmark();
 
+//Meme chose qu'au dessus pour CSR
+void CSR_fill_landmark(long int lid, int l);
+void CSR_dist_lmark();
 //fonction de calcule de h(n)
 //h(v,t)=max |d(l,t) − d(l,v)|; l∈L
 //v: sommet courant
@@ -50,6 +53,9 @@ void init_alt (long int start_id, int e_id);
 //fonction qui applique l'algorithme astar et retourne le chemin le plus courts
 void alt (long int start_id, long int end_id);
 
+//fonction d'inisialisation de pretretement
+void run_pre();
+
 //fonction pour lancer l'algo
 void run_alt_algo(long int start,long int end);
 //libérer mémoire
@@ -63,6 +69,8 @@ void CSR_min_enfanta(int y,int end_index);
 void CSR_init_alt (long int start_id, int e_id);
 //fonction alt pour CSR
 void CSR_alt (long int start_id, long int end_id);
+//fonction d'inisialisation de pretretement pour CSR
+void CSR_run_pre();
 //fonction pour lancer l'algo astar alt CSR
 void CSR_run_alt_algo(long int start,long int end);
 
