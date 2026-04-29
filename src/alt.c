@@ -109,6 +109,7 @@ void CSR_dist_lmark() {
 //v: sommet courant
 //t : sommet d'arrivé
 //l : landmark
+
 float h_alt(int v, int t) {
     float max = 0.0f;
     for (int l = 0; l < 4; l++) {
@@ -121,6 +122,7 @@ float h_alt(int v, int t) {
         if (m2 > max) max = m2;
     }
     return max;
+
 }
 
 
@@ -183,12 +185,8 @@ void alt (long int start_id, long int end_id){
         min_enfanta(m,e_id);
     }
 }
-
-//la fonction main
-//fonction pour lancer l'algo
-void run_alt_algo(long int start, long int end){
-    //allocation de memoire
-    fl_dist = malloc(n * sizeof(float));
+//fonction d'inisialisation de pretretement
+void run_pre(){
     landmark = malloc(4 * sizeof(float*));
     for (int i = 0; i < 4; i++){
         landmark[i] = malloc(n * sizeof(float));
@@ -196,6 +194,12 @@ void run_alt_algo(long int start, long int end){
     //application de alt
     max_min();
     dist_lmark();
+}
+//la fonction main
+//fonction pour lancer l'algo
+void run_alt_algo(long int start,long int end){
+    //allocation de memoire
+    fl_dist = malloc(n * sizeof(float));
     alt (start ,end );
     int end_index = switch_id(end);
     printf("--- Résultat ASTAR ALT ---\n");
@@ -275,17 +279,19 @@ void CSR_alt (long int start_id, long int end_id){
         CSR_min_enfanta(m,end_idx);
     }
 }
-
-//fonction pour lancer l'algo astar alt CSR
-void CSR_run_alt_algo(long int start,long int end){
-     //allocation de memoire
-    fl_dist = malloc(n * sizeof(float));
+//fonction d'inisialisation de pretretement pour CSR
+void CSR_run_pre(){
     landmark = malloc(4 * sizeof(float*));
     for (int i = 0; i < 4; i++){
-        landmark[i] = malloc(n * sizeof(float));
+        landmark[i] = malloc(g->nb_nodes * sizeof(float));
     }
     //application de alt
     CSR_dist_lmark();
+}
+//fonction pour lancer l'algo astar alt CSR
+void CSR_run_alt_algo(long int start,long int end){
+    //allocation de memoire
+    fl_dist = malloc(g->nb_nodes * sizeof(float));
     CSR_alt(start ,end );
     int end_idx = find_node_index(g, end);
     printf("--- Résultat CSR ASTAR ALT ---\n");

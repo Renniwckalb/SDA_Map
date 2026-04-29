@@ -28,6 +28,8 @@ typedef struct node {
     float y;
     int nb_relations;
     relation *childs;
+    int rank;
+    int contracte;
 } node;
 
 /*

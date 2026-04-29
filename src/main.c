@@ -3,10 +3,11 @@
 #include "algo_dji.h"
 #include "a_star.h"
 #include "alt.h"
+#include "ch.h"
 
 int main(){
     // Variable a modifier pour les test
-    char* name = "seine-saint-denis"; 
+    char* name = "villetaneuse";
     int nb_key = 5;
 
     clock_t start = clock();
@@ -18,9 +19,13 @@ int main(){
     init_timer_stack();
     run_global_var(name);
     init_key_tab(nb_key);
-    
+
+    affect_rank();
+    contraction_graph();
+    run_pre();
+
     for(int i = 0; i<nb_key; i++){
-        long int start_id = key_tab[i][0]; 
+        long int start_id = key_tab[i][0];
         long int end_id = key_tab[i][1];
         
         // Djikstra
@@ -51,8 +56,17 @@ int main(){
         reset_var();
         free_alt();
         printf("======================\n");
+
+        //CH
+        start = clock();
+        run_ch(start_id, end_id);
+        end = clock();
+        add_timer("CH", start, end, start_id, end_id, nb_visited());
+        printf("%d\n", nb_visited());
+        reset_var();
+        free_ch();
+        printf("======================\n");
     }
-    
     free_var();
     
     /*
@@ -61,8 +75,13 @@ int main(){
 
     // Initialisation des variables globaux
     init_CSR_var(name);
+    CSR_affect_rank();
+    CSR_contraction_graph();
+    CSR_run_pre();
+
     for(int i = 0; i<nb_key; i++){
-        long int start_id = key_tab[i][0]; 
+
+        long int start_id = key_tab[i][0];
         long int end_id = key_tab[i][1];
 
         // Djikstra CSR
@@ -91,6 +110,16 @@ int main(){
         add_timer("A star alternative CSR", start, end, start_id, end_id, nb_visited());
         reset_var();
         free_alt();
+        printf("======================\n");
+
+        //CH CSR
+        start = clock();
+        CSR_run_ch(start_id, end_id);
+        end = clock();
+        add_timer("CH CSR", start, end, start_id, end_id, nb_visited());
+        printf("%d\n", nb_visited());
+        reset_var();
+        CSR_free_ch();
         printf("======================\n");
     }
 
