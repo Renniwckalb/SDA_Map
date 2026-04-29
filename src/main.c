@@ -7,7 +7,7 @@
 
 int main(){
     // Variable a modifier pour les test
-    char* name = "villetaneuse"; 
+    char* name = "villetaneuse";
     int nb_key = 5;
 
     clock_t start = clock();
@@ -25,7 +25,7 @@ int main(){
     run_pre();
 
     for(int i = 0; i<nb_key; i++){
-        long int start_id = key_tab[i][0]; 
+        long int start_id = key_tab[i][0];
         long int end_id = key_tab[i][1];
 
         // Djikstra
@@ -80,6 +80,7 @@ int main(){
     CSR_run_pre();
 
     for(int i = 0; i<nb_key; i++){
+
         long int start_id = key_tab[i][0];
         long int end_id = key_tab[i][1];
 
@@ -124,7 +125,7 @@ int main(){
 
     afficher_timer();
     export_timer_csv("recap/benchmark.csv");
-    
+
     free_timer_stack();
     free_key_tab(nb_key);
     free_var();
