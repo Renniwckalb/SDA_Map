@@ -82,6 +82,7 @@ int main(){
     CSR_contraction_graph();
     CSR_run_pre();
 
+
     for(int i = 0; i<nb_key; i++){
         printf("fait5");
         long int start_id = key_tab[i][0];

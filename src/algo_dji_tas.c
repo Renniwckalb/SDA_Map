@@ -74,7 +74,7 @@ void run_tas_dji_algo(long int start, long int end)
 
     tas_djikstra(start, end);
     int end_index = switch_id(end);
-    printf("Djikstra :\n");
+    printf("--- Résultat Tas  Dijkstra ---\n");
     printf("Distance totale : %.2f\n", distances[end_index]);
 
     // affichage du chemin le plus courts
@@ -125,12 +125,12 @@ void CSR_tas_djikstra(long int start_id, long int end_id) {
     while (!empty_head(h)){
         heap_node cur = extraire_min(h);
         int m = cur.idx;
+        if (m == end_idx) break;      // ← vérifier d'abord
+        if (visited[m]) continue;
         if (m == -1 || distances[m] == (float) INFINITY) break;
         
-        put_visit(m); // Marquer comme extrait
-        if (m == end_idx) break; // Cible atteinte
-
-        CSR_min_enfantdt(m,h);
+        put_visit(m);
+        CSR_min_enfantdt(m, h);
     }
     liberer_heap(h);
 }

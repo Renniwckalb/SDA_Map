@@ -46,11 +46,12 @@ void init_tas_alt (long int start_id, int e_id,heap *h);
 
 //fonction qui applique l'algorithme astar et retourne le chemin le plus courts
 void tas_alt (long int start_id, long int end_id);
-//fonction d'inisialisation de pretretement
+//fonction d'inisialisation de pretraitement
 void run_tas_pre();
 //fonction pour lancer l'algo
 void run_tas_alt_algo(long int start,long int end);
 //libérer mémoire
+void free_tas_fl();
 void free_tas_alt();
 //CSR fonctions
 //fonction de min_enfanta de CSR
@@ -59,7 +60,7 @@ void CSR_min_enfantat(int y,int end_index,heap *h);
 void CSR_init_tas_alt (long int start_id, int e_id,heap *h);
 //fonction alt pour CSR
 void CSR_tas_alt (long int start_id, long int end_id);
-//fonction d'inisialisation de pretretement pour CSR
+//fonction d'inisialisation de pretraitement pour CSR
 void CSR_run_tas_pre();
 //fonction pour lancer l'algo astar alt CSR
 void CSR_run_tas_alt_algo(long int start,long int end);

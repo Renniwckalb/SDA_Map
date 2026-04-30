@@ -13,10 +13,10 @@ float *f_dist;
 //fonction de h(n)
 //racine carre (carre(xb - xn) + carre(yb-yn))
 float hf(int id_start , int id_end) {
-    float x =graph[id_end]->x - graph[id_start]->x ;
+    float dx = (graph[id_end]->x - graph[id_start]->x) * DEG_TO_M;
     float lat_rad = graph[id_start]->y * (M_PI / 180.0f);
-    float y = (graph[id_end]->y - graph[id_start]->y) * DEG_TO_M * cosf(lat_rad);
-    return sqrtf(x * x + y * y); //sqrtf pour les floats
+    float dy = (graph[id_end]->y - graph[id_start]->y) * DEG_TO_M * cosf(lat_rad);
+    return sqrtf(dx * dx + dy * dy);
 }
 
 float hf_CSR(int id_start , int id_end) {

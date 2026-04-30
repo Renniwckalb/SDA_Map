@@ -5,7 +5,7 @@
 //graph: structure jsp comment expliquer autrement;
 node** graph = NULL;
 
-//Graphe principal en CSR 
+//Graphe principal en CSR
 CSR_graph* g = NULL;
 
 // tableau pour stocker les sommets visité des neouds l'indice represente le id du node
@@ -85,7 +85,6 @@ void run_global_var(char* name){
     // fermeture
     fclose(fnode);
     fclose(farret);
-
     //allocation de memoire
     init_global_var();
 }

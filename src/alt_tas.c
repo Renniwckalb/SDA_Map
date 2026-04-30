@@ -51,7 +51,7 @@ void tas_max_min(){
 
 //fonction de calcule et stockage de la distance entre point i et les landmarks
 void tas_fill_landmark(long int lid,int l){
-    heap *h = create_heap(g->nb_nodes);
+    heap *h = create_heap(n);
     int s_id = switch_id(lid);
     for(int i = 0; i < n; i++){
         distances[i] = INFINITY;
@@ -83,7 +83,6 @@ void tas_dist_lmark(){
     tas_fill_landmark(west, 2);
     reset_var();
     tas_fill_landmark(nord, 3);
-    reset_var();
 }
 
 void CSR_tas_fill_landmark(long int lid,int l) {
@@ -199,7 +198,7 @@ void tas_alt (long int start_id, long int end_id){
     }
     liberer_heap(h);
 }
-//fonction d'inisialisation de pretretement
+//fonction d'inisialisation de pretraitement
 void run_tas_pre(){
     landmark = malloc(4 * sizeof(float*));
     for (int i = 0; i < 4; i++){
@@ -227,14 +226,16 @@ void run_tas_alt_algo(long int start,long int end){
     }
 }
 //libérer mémoire
-void free_tas_alt(){
+void free_tas_fl(){
     free(fl_dist);
+    fl_dist = NULL;
+}
+void free_tas_alt(){
     for (int i = 0; i < 4; i++){
         free(landmark[i]);
     }
     free(landmark);
 }
-
 //CSR fonctions
 
 //fonction de min_enfanta de CSR
@@ -288,7 +289,7 @@ void CSR_tas_alt (long int start_id, long int end_id){
     }
     liberer_heap(h);
 }
-//fonction d'inisialisation de pretretement pour CSR
+//fonction d'inisialisation de pretraitement pour CSR
 void CSR_run_tas_pre(){
     landmark = malloc(4 * sizeof(float*));
     for (int i = 0; i < 4; i++){
