@@ -7,7 +7,7 @@
 //*        FONCTION Utilitaire       *
 //************************************
 
-int number_line(FILE* f){
+int CSR_number_line(FILE* f){
     if (!f) return 0;
     rewind(f);
     char ch;
@@ -81,8 +81,8 @@ CSR_graph* load_graph(char* name){
     }
 
     // -1 pour retirer le header du fichier csv
-    int n_nodes = number_line(f_n)-1;
-    int n_edges = number_line(f_a)-1;
+    int n_nodes = CSR_number_line(f_n)-1;
+    int n_edges = CSR_number_line(f_a)-1;
     CSR_graph* g = init_graph(n_nodes, n_edges);
     
     // Chargement de l'ensemble des noeuds
