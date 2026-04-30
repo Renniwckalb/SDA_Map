@@ -13,72 +13,28 @@ long int *ch_b;
 int *contracte;
 int *rank_ch;
 
-int estimate_shortcuts(int v_idx)
-{
-    int count = 0;
-    for (int i = 0; i < graph[v_idx]->nb_relations; i++)
-    {
-        int u_idx = switch_id(graph[v_idx]->childs[i].end_id);
-        if (u_idx == -1 || graph[u_idx]->contracte)
-            continue;
-
-        for (int j = i + 1; j < graph[v_idx]->nb_relations; j++)
-        {
-            int w_idx = switch_id(graph[v_idx]->childs[j].end_id);
-            if (w_idx == -1 || graph[w_idx]->contracte)
-                continue;
-
-            count++;
-        }
-    }
-    return count;
-}
 void affect_rank()
 {
-    int *importance = malloc(n * sizeof(int));
     int *order = malloc(n * sizeof(int));
-
     for (int i = 0; i < n; i++)
-    {
-        if (graph[i] == NULL)
-            continue;
-
-        int deg = graph[i]->nb_relations;
-        int shortcuts = estimate_shortcuts(i);
-
-        importance[i] = shortcuts - deg;
         order[i] = i;
-    }
 
-    // tri des noeuds par importance croissante
+    // tri par degre croissant
     for (int i = 0; i < n - 1; i++)
-    {
         for (int j = i + 1; j < n; j++)
-        {
-            if (importance[order[j]] < importance[order[i]])
+            if (graph[order[j]]->nb_relations < graph[order[i]]->nb_relations)
             {
                 int tmp = order[i];
                 order[i] = order[j];
                 order[j] = tmp;
             }
-        }
-    }
 
-    // assignation des ranks
     for (int i = 0; i < n; i++)
-    {
         graph[order[i]]->rank = i;
-    }
 
-    free(importance);
     free(order);
 }
-// -------------------------------------------------------
-// chemiin_CH()
-// Dijkstra witness search : de start_id a end_id
-// en ignorant le noeud forbidden (le noeud qu'on contracte)
-// et en ignorant les noeuds deja contractes
-// -------------------------------------------------------
+// on va appliquer djikstra mais en va faire en sorte de d'eviter les noeuds qui sont deja contracte
 void chemiin_CH(long int start_id, long int end_id, int forbidden)
 {
     init_djikstra(start_id);
@@ -189,7 +145,7 @@ void contraction_graph()
 
                     float dist_via_v = graph[j]->childs[l].distance + graph[j]->childs[k].distance;
 
-                    // witness search : dijkstra u->w en interdisant j
+                    // dijkstra u->w en interdisant j
                     chemiin_CH(graph[u_idx]->id, graph[w_idx]->id, j);
 
                     // si pas de chemin alternatif plus court -> raccourci necessaire
@@ -261,8 +217,8 @@ ch_forward : tableau chemin du forward  (start -> jonction)
 ch_backward: tableau chemin du backward (end   -> jonction)*/
 void reconstruire_chemin(int jonction,long int *ch_forward, long int *ch_backward)
 {
-    // --- MOITIE 1 : start -> jonction via ch_forward ---
-    // on remonte de jonction vers start et on stocke dans tmp[]
+    // start -> jonction via ch_forward
+    //  on remonte de jonction vers start et on stocke dans tmp[]
     long int tmp[n];
     int taille = 0;
 
@@ -275,7 +231,6 @@ void reconstruire_chemin(int jonction,long int *ch_forward, long int *ch_backwar
             break;
         tmp[taille++] = graph[idx]->id;
     }
-    // printf("%d\n", taille);
     //  afficher dans le bon sens (start en premier)
     for (int i = taille - 1; i >= 0; i--)
     {
@@ -284,9 +239,9 @@ void reconstruire_chemin(int jonction,long int *ch_forward, long int *ch_backwar
             printf(" -> ");
     }
 
-    // --- MOITIE 2 : jonction -> end via ch_backward ---
-    // ch_backward remonte de jonction vers end
-    // on stocke puis affiche dans le bon sens
+    // jonction -> end via ch_backward
+    //  ch_backward remonte de jonction vers end
+    //  on stocke puis affiche dans le bon sens
     long int tmp2[n];
     int taille2 = 0;
 

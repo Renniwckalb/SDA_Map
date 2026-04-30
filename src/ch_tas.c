@@ -480,7 +480,7 @@ void CSR_tas_contraction_graph()
 
             int nb_v = get_nb_voisin(g, g->nodes[j].id);
             CSR_relation *voisins = get_voisin(g, g->nodes[j].id);
-
+            
             for (int l = 0; l < nb_v - 1; l++)
             {
                 int u_idx = find_node_index(g, voisins[l].end_id);
