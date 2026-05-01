@@ -337,7 +337,9 @@ void free_tas_ch(){
 
 
 
-//partie CSR
+//************************************
+//*        Fonction pour CSR         *
+//************************************
 
 // on va classer les noeuds en fonction de le nombre de relation
 void CSR_tas_affect_rank()

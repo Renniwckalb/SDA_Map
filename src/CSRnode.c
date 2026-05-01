@@ -94,7 +94,7 @@ CSR_graph* load_graph(char* name){
     fgets(buff, sizeof(buff), f_n); // Skip header
     for(int i = 0; i < n_nodes; i++){
         fgets(buff, sizeof(buff), f_n);
-        sscanf(buff, "%ld,%f,%f", &g->nodes[i].id, &g->nodes[i].x, &g->nodes[i].y); //Remplis la node
+        sscanf(buff, "%ld,%f,%f", &g->nodes[i].id, &g->nodes[i].y, &g->nodes[i].x); //Remplis la node
     }
     
     // Tri les noeuds par ID, pour permettre une recherche binaire
@@ -190,7 +190,7 @@ void afficher_graph(CSR_graph* g){
 
     for (int i = 0; i < g->nb_nodes; i++){
         printf("Noeud [%d] (ID: %ld) | x: %.2f, y: %.2f\n", 
-                i, g->nodes[i].id, g->nodes[i].x, g->nodes[i].y);
+                i, g->nodes[i].id, g->nodes[i].y, g->nodes[i].x);
 
         int nb = get_nb_voisin(g, g->nodes[i].id);
         if(nb <= 0){

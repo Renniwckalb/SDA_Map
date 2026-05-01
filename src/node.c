@@ -68,8 +68,8 @@ node* create_node (char* line, FILE* f){
         noeud->id = atol(token); // <--- TRÈS IMPORTANT : Assigne l'ID au noeud
     }
     
-    char *token_x = strtok(NULL, ",");
     char *token_y = strtok(NULL, ",");
+    char *token_x = strtok(NULL, ",");
     if (token_x && token_y){
         noeud->x = atof(token_x);
         noeud->y = atof(token_y);
