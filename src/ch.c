@@ -334,443 +334,379 @@ void free_ch(){
 //*        Fonction pour CSR         *
 //************************************
 
-typedef struct {
-    int u_idx;
-    int w_idx;
-    float dist;
-} Shortcut;
- 
-static Shortcut *sc_list   = NULL;
-static int       sc_count  = 0;
-static int       sc_cap    = 0;
- 
-static void sc_push(int u, int w, float d)
-{
-    if (sc_count == sc_cap)
-    {
-        sc_cap = sc_cap ? sc_cap * 2 : 64;
-        Shortcut *tmp = realloc(sc_list, sc_cap * sizeof(Shortcut));
-        if (!tmp) { perror("realloc sc_list"); return; }
-        sc_list = tmp;
-    }
-    sc_list[sc_count++] = (Shortcut){u, w, d};
-}
- 
-/* Applique tous les raccourcis accumules dans g apres la contraction. */
-static void sc_flush()
-{
-    if (sc_count == 0) return;
- 
-    /* Compte les raccourcis par noeud source (u et w, car bidirectionnel) */
-    int *extra = calloc(g->nb_nodes, sizeof(int));
-    if (!extra) { perror("calloc extra"); return; }
- 
-    for (int i = 0; i < sc_count; i++)
-    {
-        extra[sc_list[i].u_idx]++;
-        extra[sc_list[i].w_idx]++;
-    }
- 
-    /* Nouveaux offsets */
-    int new_total = g->nb_edges + 2 * sc_count;
-    int *new_off  = malloc((g->nb_nodes + 1) * sizeof(int));
-    if (!new_off) { perror("malloc new_off"); free(extra); return; }
- 
-    int cum = 0;
-    for (int i = 0; i < g->nb_nodes; i++)
-    {
-        new_off[i] = cum;
-        cum += (g->offsets[i + 1] - g->offsets[i]) + extra[i];
-    }
-    new_off[g->nb_nodes] = cum;
- 
-    /* Nouveau tableau d'aretes */
-    CSR_relation *new_edges = malloc(new_total * sizeof(CSR_relation));
-    if (!new_edges) { perror("malloc new_edges"); free(extra); free(new_off); return; }
- 
-    /* Copie les aretes existantes aux nouvelles positions */
-    int *write = malloc(g->nb_nodes * sizeof(int));
-    if (!write) { perror("malloc write"); free(extra); free(new_off); free(new_edges); return; }
- 
-    for (int i = 0; i < g->nb_nodes; i++)
-    {
-        write[i] = new_off[i];
-        int old_start = g->offsets[i];
-        int old_end   = g->offsets[i + 1];
-        for (int j = old_start; j < old_end; j++)
-            new_edges[write[i]++] = g->all_edges[j];
-    }
- 
-    /* Insere les raccourcis */
-    for (int i = 0; i < sc_count; i++)
-    {
-        int u = sc_list[i].u_idx;
-        int w = sc_list[i].w_idx;
-        float d = sc_list[i].dist;
- 
-        new_edges[write[u]].end_id   = g->nodes[w].id;
-        new_edges[write[u]].distance = d;
-        write[u]++;
- 
-        new_edges[write[w]].end_id   = g->nodes[u].id;
-        new_edges[write[w]].distance = d;
-        write[w]++;
-    }
- 
-    free(g->all_edges);
-    free(g->offsets);
-    free(write);
-    free(extra);
- 
-    g->all_edges = new_edges;
-    g->offsets   = new_off;
-    g->nb_edges  = new_total;
- 
-    free(sc_list);
-    sc_list  = NULL;
-    sc_count = 0;
-    sc_cap   = 0;
-}
- 
-/* -----------------------------------------------------------
- * CSR_affect_rank : tri par degre croissant (miroir non-CSR)
- * ----------------------------------------------------------- */
+// on va classer les noeuds en fonction de le nombre de relation
 void CSR_affect_rank()
 {
     rank_ch   = malloc(g->nb_nodes * sizeof(int));
     contracte = calloc(g->nb_nodes, sizeof(int));
- 
-    int *order = malloc(g->nb_nodes * sizeof(int));
-    if (!rank_ch || !contracte || !order)
-    {
-        perror("CSR_affect_rank malloc");
-        return;
-    }
- 
-    for (int i = 0; i < g->nb_nodes; i++)
+
+    int *importance = malloc(g->nb_nodes * sizeof(int));
+    int *order      = malloc(g->nb_nodes * sizeof(int));
+
+    for (int i = 0; i < g->nb_nodes; i++){
+        int deg = get_nb_voisin(g, g->nodes[i].id);
+        importance[i] = -deg; // plus de voisins = contracté plus tard
         order[i] = i;
- 
-    /* tri par degre croissant — meme logique que affect_rank() */
+    }
+    // tri par importance croissante
     for (int i = 0; i < g->nb_nodes - 1; i++)
         for (int j = i + 1; j < g->nb_nodes; j++)
-        {
-            int deg_i = g->offsets[order[i] + 1] - g->offsets[order[i]];
-            int deg_j = g->offsets[order[j] + 1] - g->offsets[order[j]];
-            if (deg_j < deg_i)
-            {
-                int tmp  = order[i];
-                order[i] = order[j];
-                order[j] = tmp;
+            if (importance[order[j]] < importance[order[i]]){
+                int tmp = order[i]; order[i] = order[j]; order[j] = tmp;
             }
-        }
- 
+
     for (int i = 0; i < g->nb_nodes; i++)
         rank_ch[order[i]] = i;
- 
+    // DEBUG
+    printf("rank_ch[0]=%d rank_ch[%d]=%d\n", rank_ch[0], g->nb_nodes-1, rank_ch[g->nb_nodes-1]);
+    free(importance);
     free(order);
 }
- 
-/* -----------------------------------------------------------
- * CSR_chemiin_CH : Dijkstra witness search (miroir non-CSR)
- * ----------------------------------------------------------- */
-void CSR_chemiin_CH(long int start_id, long int end_id, int forbidden)
+
+// on va appliquer djikstra mais en va faire en sorte de d'eviter les noeuds qui sont deja contracte et le noeud a ignorer
+void CSR_chemiin_CH_CSR(long int start_id, long int end_id, int forbidden)
 {
-    CSR_init_djikstra(start_id);
+    // 1. Initialisation standard
+    CSR_init_djikstra(start_id); 
     int end_index = find_node_index(g, end_id);
- 
+
     for (int i = 0; i < g->nb_nodes; i++)
     {
         int m = CSR_mindistd();
         if (m == -1 || distances[m] == (float)INFINITY)
             break;
+        if (visited[m])
+            continue;
         if (m == end_index)
             break;
- 
+
+        // Ignorer le noeud forbidden (index interne)
         if (m == forbidden)
         {
             visited[m] = 1;
             continue;
         }
- 
+
         put_visit(m);
- 
-        int nb_v = g->offsets[m + 1] - g->offsets[m];
-        int base  = g->offsets[m];
+
+        // ACCÈS CSR : Récupération des voisins via les fonctions utilitaires
+        int nb_v = get_nb_voisin(g, g->nodes[m].id);
+        CSR_relation *voisins = get_voisin(g, g->nodes[m].id);
+
         for (int j = 0; j < nb_v; j++)
         {
-            int voisin = find_node_index(g, g->all_edges[base + j].end_id);
-            if (voisin == -1)       continue;
-            if (voisin == forbidden) continue;
-            if (contracte[voisin])  continue;
-            if (visited[voisin])    continue;
- 
-            float d = g->all_edges[base + j].distance;
-            if (distances[m] + d < distances[voisin])
+            int voisin_idx = find_node_index(g, voisins[j].end_id);
+
+            if (voisin_idx == -1 || voisin_idx == forbidden)
+                continue;
+            if (contracte[voisin_idx])
+                continue;
+            if (visited[voisin_idx])
+                continue;
+
+            float d = voisins[j].distance;
+            if (distances[m] + d < distances[voisin_idx])
             {
-                distances[voisin] = distances[m] + d;
-                chemin[voisin]    = g->nodes[m].id;
+                distances[voisin_idx] = distances[m] + d;
+                chemin[voisin_idx] = g->nodes[m].id;
             }
         }
     }
 }
- 
-/* -----------------------------------------------------------
- * CSR_add_shortcut : enregistre un raccourci (flush differe)
- * ----------------------------------------------------------- */
+
+/*si on remarque qu'on peut ajouter un raccourci alors on ajoute le nombre
+de relation entre ces noeud*/
 void CSR_add_shortcut(int u_idx, int w_idx, float dist)
 {
-    sc_push(u_idx, w_idx, dist);
+    g->nb_edges += 2;
+    CSR_relation *tmp = realloc(g->all_edges, g->nb_edges * sizeof(CSR_relation));
+    if (!tmp)
+    {
+        perror("realloc u");
+        return;
+    }
+    g->all_edges = tmp;
+    int pos_u = g->offsets[u_idx + 1];
+    for (int i = g->nb_edges - 2; i >= pos_u; i--)
+    {
+        g->all_edges[i + 1] = g->all_edges[i];
+    }
+    g->all_edges[pos_u].end_id = g->nodes[w_idx].id;
+    g->all_edges[pos_u].distance = dist;
+    for (int i = u_idx + 1; i <= g->nb_nodes; i++)
+        g->offsets[i]++;
+
+    // Ajout côté w
+    int pos_w = g->offsets[w_idx + 1];
+    for (int i = g->nb_edges - 1; i >= pos_w; i--)
+    {
+        g->all_edges[i + 1] = g->all_edges[i];
+    }
+    g->all_edges[pos_w].end_id = g->nodes[u_idx].id;
+    g->all_edges[pos_w].distance = dist;
+    for (int i = w_idx + 1; i <= g->nb_nodes; i++)
+        g->offsets[i]++;
 }
- 
-/* -----------------------------------------------------------
- * CSR_contraction_graph : miroir exact de contraction_graph()
- * ----------------------------------------------------------- */
+
+/*
+    pour la contraction on prend un noeud et tous ces voisin et on remarque est ce que le chemin le plus court entre ces voisin passe par le noeud en question si oui on fait un shorcut sinon on en fait pas en revanche on ne peut pas prendre les noeud contracte on les "ignore";
+*/
 void CSR_contraction_graph()
 {
-    printf("[INFO] Debut contraction CSR\n");
     int count = 0;
- 
     for (int i = 0; i < g->nb_nodes; i++)
         contracte[i] = 0;
- 
+
     for (int i = 0; i < g->nb_nodes; i++)
     {
         for (int j = 0; j < g->nb_nodes; j++)
         {
-            if (rank_ch[j] != i) continue;
- 
-            int nb_v = g->offsets[j + 1] - g->offsets[j];
-            int base  = g->offsets[j];
- 
+            if (rank_ch[j] != i)
+                continue;
+
+            int nb_v = get_nb_voisin(g, g->nodes[j].id);
+            CSR_relation *voisins = get_voisin(g, g->nodes[j].id);
+            
             for (int l = 0; l < nb_v - 1; l++)
             {
-                int u_idx = find_node_index(g, g->all_edges[base + l].end_id);
-                if (u_idx == -1 || contracte[u_idx]) continue;
- 
+                int u_idx = find_node_index(g, voisins[l].end_id);
+                if (u_idx == -1 || contracte[u_idx])
+                    continue;
+
                 for (int k = l + 1; k < nb_v; k++)
                 {
-                    int w_idx = find_node_index(g, g->all_edges[base + k].end_id);
-                    if (w_idx == -1 || contracte[w_idx]) continue;
- 
-                    float dist_via_v = g->all_edges[base + l].distance
-                                     + g->all_edges[base + k].distance;
- 
-                    CSR_chemiin_CH(g->nodes[u_idx].id, g->nodes[w_idx].id, j);
- 
+                    int w_idx = find_node_index(g, voisins[k].end_id);
+                    if (w_idx == -1 || contracte[w_idx])
+                        continue;
+
+                    float dist_via_v = voisins[l].distance + voisins[k].distance;
+                    CSR_chemiin_CH_CSR(g->nodes[u_idx].id, g->nodes[w_idx].id, j);
+
                     if (distances[w_idx] > dist_via_v)
                     {
                         CSR_add_shortcut(u_idx, w_idx, dist_via_v);
                         count++;
                     }
-                    reset_var();
+                    if (distances && visited && chemin){
+                        for (int x = 0; x < g->nb_nodes; x++){
+                            distances[x] = INFINITY;
+                            visited[x]   = 0;
+                            chemin[x]    = -1;
+                        }
+                    }
                 }
             }
             contracte[j] = 1;
             break;
         }
     }
- 
-    /* Applique tous les raccourcis en une seule passe */
-    sc_flush();
- 
     printf("[INFO] Fin contraction CSR — %d raccourcis ajoutes\n", count);
 }
- 
-/* -----------------------------------------------------------
- * CSR_afficher_contractes
- * ----------------------------------------------------------- */
-void CSR_afficher_contractes()
-{
-    printf("\n===== NOEUDS CONTRACTES (CSR) =====\n");
-    for (int i = 0; i < g->nb_nodes; i++)
-        if (contracte[i])
-            printf("%ld\n", g->nodes[i].id);
-}
- 
-/* -----------------------------------------------------------
- * CSR_recherche_up : montee vers les rangs superieurs (miroir)
- * ----------------------------------------------------------- */
+
+// afficher chaque noeud contracte
+// on fait un djikstra et on prend que les voisin qui on un rank supp
 void CSR_recherche_up(long int start_id)
 {
-    CSR_init_djikstra(start_id);
- 
+    CSR_init_djikstra(start_id); 
+
     for (int i = 0; i < g->nb_nodes; i++)
     {
+        // 2. Extraction du nœud le plus proche
         int m = CSR_mindistd();
-        if (m == -1 || distances[m] == (float)INFINITY) break;
- 
+        if (m == -1 || distances[m] == (float)INFINITY)
+            break;
+
+        // Protections classiques
+        if (visited[m])
+            continue;
+
         put_visit(m);
- 
-        int nb_v = g->offsets[m + 1] - g->offsets[m];
-        int base  = g->offsets[m];
+
+        // 3. Accès aux voisins via la structure CSR et fonctions helpers
+        int nb_v = get_nb_voisin(g, g->nodes[m].id);           
+        CSR_relation *voisins = get_voisin(g, g->nodes[m].id); 
+
         for (int j = 0; j < nb_v; j++)
         {
-            int voisin = find_node_index(g, g->all_edges[base + j].end_id);
-            if (voisin == -1) continue;
-            if (rank_ch[voisin] <= rank_ch[m]) continue;
-            if (visited[voisin]) continue;
- 
-            float d = g->all_edges[base + j].distance;
-            if (distances[m] + d < distances[voisin])
+            // Traduction ID -> Index interne
+            int v_idx = find_node_index(g, voisins[j].end_id); 
+            if (v_idx == -1)
+                continue;
+
+            // 4. Filtre CH : On ne monte que vers les rangs supérieurs
+            if (rank_ch[v_idx] <= rank_ch[m])
+                continue;
+
+            if (visited[v_idx])
+                continue;
+
+            float d = voisins[j].distance;
+            if (distances[m] + d < distances[v_idx])
             {
-                distances[voisin] = distances[m] + d;
-                chemin[voisin]    = g->nodes[m].id;
+                distances[v_idx] = distances[m] + d;
+                chemin[v_idx] = g->nodes[m].id; // On stocke l'ID réel du parent
             }
         }
     }
 }
- 
-/* -----------------------------------------------------------
- * CSR_reconstruire_chemin (miroir)
- * ----------------------------------------------------------- */
+
 void CSR_reconstruire_chemin(int jonction, long int *ch_fwd, long int *ch_bwd)
 {
-    long int tmp[g->nb_nodes];
+    //malloc
+    long int *tmp  = malloc(g->nb_nodes * sizeof(long int));
+    long int *tmp2 = malloc(g->nb_nodes * sizeof(long int));
+
     int taille = 0;
- 
+
     int idx = jonction;
     tmp[taille++] = g->nodes[idx].id;
     while (ch_fwd[idx] != -1)
     {
         idx = find_node_index(g, ch_fwd[idx]);
-        if (idx == -1) break;
+        if (idx == -1)
+            break;
         tmp[taille++] = g->nodes[idx].id;
     }
     for (int i = taille - 1; i >= 0; i--)
     {
         printf("%ld", tmp[i]);
-        if (i > 0) printf(" -> ");
+        if (i > 0)
+            printf(" -> ");
     }
- 
+
+    int taille2 = 0;
+
     idx = jonction;
     while (ch_bwd[idx] != -1)
     {
         idx = find_node_index(g, ch_bwd[idx]);
-        if (idx == -1) break;
-        printf(" -> %ld", g->nodes[idx].id);
+        if (idx == -1)
+            break;
+        tmp2[taille2++] = g->nodes[idx].id;
     }
+    //  afficher dans le bon sens (jonction+1 -> end)
+    for (int i = 0; i <= taille2 - 1; i++)
+    {
+        printf(" -> %ld", tmp2[i]);
+    }
+
     printf("\n");
+    //libérer
+    free(tmp);
+    free(tmp2);
 }
- 
-/* -----------------------------------------------------------
- * CSR_run_ch (miroir de run_ch)
- * ----------------------------------------------------------- */
+
+/* Fonction principale CH :
+forward  depuis start
+backward depuis end
+jonction = noeud qui minimise dist_forward + dist_backward
+affichage distance + chemin*/
+
 void CSR_run_ch(long int start, long int end)
 {
     dist_forward  = malloc(g->nb_nodes * sizeof(float));
     dist_backward = malloc(g->nb_nodes * sizeof(float));
-    ch_f          = malloc(g->nb_nodes * sizeof(long int));
-    ch_b          = malloc(g->nb_nodes * sizeof(long int));
- 
-    for (int i = 0; i < g->nb_nodes; i++)
-    {
-        dist_forward[i]  = (float)INFINITY;
-        dist_backward[i] = (float)INFINITY;
-        ch_f[i] = -1;
-        ch_b[i] = -1;
-    }
- 
-    /* FORWARD */
+    ch_f  = malloc(g->nb_nodes * sizeof(long int));
+    ch_b = malloc(g->nb_nodes * sizeof(long int));
+
+    // FORWARD
     CSR_recherche_up(start);
     for (int i = 0; i < g->nb_nodes; i++)
     {
         dist_forward[i] = distances[i];
-        ch_f[i]         = chemin[i];
+        ch_f[i] = chemin[i];
     }
     reset_var();
- 
-    /* BACKWARD */
+    
+    // BACKWARD
     CSR_recherche_up(end);
+
     for (int i = 0; i < g->nb_nodes; i++)
     {
         dist_backward[i] = distances[i];
-        ch_b[i]          = chemin[i];
+        ch_b[i] = chemin[i];
     }
- 
-    /* Jonction optimale */
+
+    // jonction optimale
     float meilleur = (float)INFINITY;
     int jonction = -1;
     for (int i = 0; i < g->nb_nodes; i++)
     {
-        if (dist_forward[i]  == (float)INFINITY) continue;
-        if (dist_backward[i] == (float)INFINITY) continue;
+        if (dist_forward[i] == (float)INFINITY)
+            continue;
+        if (dist_backward[i] == (float)INFINITY)
+            continue;
         float total = dist_forward[i] + dist_backward[i];
-        if (total < meilleur) { meilleur = total; jonction = i; }
+        if (total < meilleur)
+        {
+            meilleur = total;
+            jonction = i;
+        }
     }
- 
     if (jonction == -1)
-        printf("CH CSR : aucun chemin trouve entre %ld et %ld\n", start, end);
+    {
+        printf("CSR CH : aucun chemin trouve entre %ld et %ld\n", start, end);
+    }
     else
     {
         printf("--- Résultat CSR CH ---\n");
-        printf("Distance totale : %.2f m\n", meilleur);
-        printf("Noeud jonction  : %ld (rank %d)\n",
-               g->nodes[jonction].id, rank_ch[jonction]);
+        printf("Distance totale : %.2f\n", meilleur);
+        printf("Noeud jonction  : %ld (rank %d)\n", g->nodes[jonction].id, rank_ch[jonction]);
         printf("Itineraire : ");
         CSR_reconstruire_chemin(jonction, ch_f, ch_b);
     }
-    fflush(stdout);
 }
- 
-/* -----------------------------------------------------------
- * Liberations memoire
- * ----------------------------------------------------------- */
+
 void CSR_free_ch()
 {
-    if (dist_forward)  { free(dist_forward);  dist_forward  = NULL; }
-    if (dist_backward) { free(dist_backward); dist_backward = NULL; }
-    if (ch_f)          { free(ch_f);          ch_f          = NULL; }
-    if (ch_b)          { free(ch_b);          ch_b          = NULL; }
+    if(dist_forward) { free(dist_forward); dist_forward = NULL; }
+    if(dist_backward) { free(dist_backward); dist_backward = NULL; }
+    if(ch_forward) { free(ch_forward); ch_forward = NULL; }
+    if(ch_backward) { free(ch_backward); ch_backward = NULL; }
 }
- 
+
 void CSR_full_cleanup_ch()
 {
     CSR_free_ch();
     if (rank_ch)   { free(rank_ch);   rank_ch   = NULL; }
     if (contracte) { free(contracte); contracte = NULL; }
-    /* sc_list est libere dans sc_flush, mais par securite : */
-    if (sc_list)   { free(sc_list);   sc_list   = NULL; sc_count = 0; sc_cap = 0; }
 }
-
 void convert_dynamic_to_csr()
 {
-    printf("[INFO] Conversion du graphe dynamique contracte vers CSR...\n");
+    printf("[INFO] Conversion du graphe dynamique vers CSR...\n");
 
-    // Compter le nombre total d'arêtes
+    // Compter les arêtes totales (avec les raccourcis)
     int n_edges = 0;
     for (int i = 0; i < n; i++) {
         n_edges += graph[i]->nb_relations;
     }
 
-    // Initialiser le graphe CSR 
+    // Initialiser le CSR
     if (g != NULL) destroy_graph(g);
     g = init_graph(n, n_edges);
 
-    // Allouer les tableaux annexes pour la recherche CH CSR
     if (!rank_ch) rank_ch = malloc(n * sizeof(int));
     if (!contracte) contracte = calloc(n, sizeof(int));
 
-    // Copier les noeuds
+    // Copier et trier les noeuds
     for (int i = 0; i < n; i++) {
         g->nodes[i].id = graph[i]->id;
         g->nodes[i].x = graph[i]->x;
         g->nodes[i].y = graph[i]->y;
     }
-
     qsort(g->nodes, n, sizeof(CSR_node), compare_nodes);
 
-    // Calculer les offsets et copier les arêtes
+    // Copier les arêtes et les rangs CH
     int current_offset = 0;
     for (int i = 0; i < n; i++) {
         g->offsets[i] = current_offset;
 
-        // Retrouver l'index d'origine dans le graphe dynamique
         int dyn_idx = switch_id(g->nodes[i].id);
+        if(dyn_idx == -1) continue;
 
-        // Synchroniser le rang CH pour ce noeud
+        // On récupère le rank
         rank_ch[i] = graph[dyn_idx]->rank;
 
-        // Copier toutes les arêtes
         for (int j = 0; j < graph[dyn_idx]->nb_relations; j++) {
             g->all_edges[current_offset].end_id = graph[dyn_idx]->childs[j].end_id;
             g->all_edges[current_offset].distance = graph[dyn_idx]->childs[j].distance;

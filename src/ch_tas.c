@@ -694,20 +694,20 @@ void convert_dynamic_to_csr_tas()
 {
     printf("[INFO] Conversion du graphe dynamique vers CSR (Tas)...\n");
 
-    // 1. Compter les arêtes totales (avec les raccourcis)
+    // Compter les arêtes totales (avec les raccourcis)
     int n_edges = 0;
     for (int i = 0; i < n; i++) {
         n_edges += graph[i]->nb_relations;
     }
 
-    // 2. Initialiser le CSR
+    // Initialiser le CSR
     if (g != NULL) destroy_graph(g);
     g = init_graph(n, n_edges);
 
     if (!tas_rank_ch) tas_rank_ch = malloc(n * sizeof(int));
     if (!tas_contracte) tas_contracte = calloc(n, sizeof(int));
 
-    // 3. Copier et trier les noeuds
+    // Copier et trier les noeuds
     for (int i = 0; i < n; i++) {
         g->nodes[i].id = graph[i]->id;
         g->nodes[i].x = graph[i]->x;
@@ -715,7 +715,7 @@ void convert_dynamic_to_csr_tas()
     }
     qsort(g->nodes, n, sizeof(CSR_node), compare_nodes);
 
-    // 4. Copier les arêtes et les rangs CH
+    // Copier les arêtes et les rangs CH
     int current_offset = 0;
     for (int i = 0; i < n; i++) {
         g->offsets[i] = current_offset;
