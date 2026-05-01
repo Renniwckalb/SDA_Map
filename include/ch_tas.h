@@ -69,6 +69,8 @@ void CSR_tas_run_ch(long int start, long int end);
 //liberation de memoire
 void tas_ch_free();
 
+void convert_dynamic_to_csr_tas();
+
 // fonction d'inisialisation de Djikstra (mettre les distances à l'infini  et debut à 0)
 // void init_djikstra(long int start_id);
 

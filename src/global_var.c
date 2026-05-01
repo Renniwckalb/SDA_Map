@@ -226,7 +226,7 @@ void free_timer_stack(){
 }
 
 void afficher_timer(){
-    printf("\n%-25s | %-15s | %-15s | %-15s\n", "Nom d'algo", "Temps", "Depart", "Arriver");
+    printf("\n%-30s | %-15s | %-15s | %-15s\n", "Nom d'algo", "Temps", "Depart", "Arriver");
     
     for(int i=0; i<90; i++){
         printf("=");
@@ -236,7 +236,7 @@ void afficher_timer(){
     for (int i=0; i<last; i++) {
         // %-20s : chaîne sur 20 caractères, alignée à gauche
         // %-10lu : entier sur 10 caractères, aligné à gauche
-        printf("%-25s | %-15lu | %-15ld | %-15ld | %-5d\n", 
+        printf("%-30s | %-15lu | %-15ld | %-15ld | %-5d\n", 
             timer_stack[i].name, 
             timer_stack[i].time, 
             timer_stack[i].start_id, 

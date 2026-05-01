@@ -682,9 +682,57 @@ void CSR_tas_run_ch(long int start, long int end)
 
 }
 
-void tas_ch_free(){
+void tas_ch_free()
+{
     free(tas_rank_ch);
     tas_rank_ch = NULL;
     free(tas_contracte);
     tas_contracte = NULL;
+}
+
+void convert_dynamic_to_csr_tas()
+{
+    printf("[INFO] Conversion du graphe dynamique vers CSR (Tas)...\n");
+
+    // 1. Compter les arêtes totales (avec les raccourcis)
+    int n_edges = 0;
+    for (int i = 0; i < n; i++) {
+        n_edges += graph[i]->nb_relations;
+    }
+
+    // 2. Initialiser le CSR
+    if (g != NULL) destroy_graph(g);
+    g = init_graph(n, n_edges);
+
+    if (!tas_rank_ch) tas_rank_ch = malloc(n * sizeof(int));
+    if (!tas_contracte) tas_contracte = calloc(n, sizeof(int));
+
+    // 3. Copier et trier les noeuds
+    for (int i = 0; i < n; i++) {
+        g->nodes[i].id = graph[i]->id;
+        g->nodes[i].x = graph[i]->x;
+        g->nodes[i].y = graph[i]->y;
+    }
+    qsort(g->nodes, n, sizeof(CSR_node), compare_nodes);
+
+    // 4. Copier les arêtes et les rangs CH
+    int current_offset = 0;
+    for (int i = 0; i < n; i++) {
+        g->offsets[i] = current_offset;
+
+        int dyn_idx = switch_id(g->nodes[i].id);
+        if(dyn_idx == -1) continue;
+
+        // On récupère le rank qui a été calculé par tas_affect_rank()
+        tas_rank_ch[i] = graph[dyn_idx]->rank;
+
+        for (int j = 0; j < graph[dyn_idx]->nb_relations; j++) {
+            g->all_edges[current_offset].end_id = graph[dyn_idx]->childs[j].end_id;
+            g->all_edges[current_offset].distance = graph[dyn_idx]->childs[j].distance;
+            current_offset++;
+        }
+    }
+    g->offsets[n] = current_offset;
+
+    printf("[INFO] Conversion CSR terminee (%d noeuds, %d aretes).\n", n, n_edges);
 }

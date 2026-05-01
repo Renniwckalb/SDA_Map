@@ -67,15 +67,17 @@ int main(){
         printf("======================\n");
     }
     free_tas_alt();
-    free_var();
+    reset_var();
     
     //Partie Structure CSR
     printf("---Partie Structure CSR---\n");
     // Initialisation des variables globaux
-    init_CSR_var("villetaneuse");
+    //init_CSR_var("villetaneuse");
 
-    CSR_tas_affect_rank();
-    CSR_tas_contraction_graph();
+    //CSR_tas_affect_rank();
+    //CSR_tas_contraction_graph();
+    convert_dynamic_to_csr_tas();
+    
     CSR_run_tas_pre();
 
 
