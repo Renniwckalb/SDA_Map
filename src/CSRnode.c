@@ -10,12 +10,12 @@
 int CSR_number_line(FILE* f){
     if (!f) return 0;
     rewind(f);
-    char ch;
-    int count = 0;
-    
+    int ch, count = 0, last = '\n';
     while((ch = fgetc(f)) != EOF){
         if (ch == '\n') count++;
+        last = ch;
     }
+    if (last != '\n' && count > 0) count++;
     rewind(f);
     return count;
 }
@@ -48,11 +48,16 @@ int find_node_index(CSR_graph* g, long int target){
 
 CSR_graph* init_graph(int nb_nodes, int nb_edges){
     CSR_graph* g = malloc(sizeof(CSR_graph));
+    if (!g) return NULL;
     g->nb_nodes = nb_nodes;
     g->nb_edges = nb_edges;
     g->nodes = malloc(sizeof(CSR_node) * nb_nodes);
-    g->offsets = malloc(sizeof(int) * (nb_nodes+1));
+    g->offsets = malloc(sizeof(int) * (nb_nodes + 1));
     g->all_edges = malloc(sizeof(CSR_relation) * nb_edges);
+    if (!g->nodes || !g->offsets || !g->all_edges){
+        destroy_graph(g);
+        return NULL;
+    }
     return g;
 }
 
@@ -95,6 +100,13 @@ CSR_graph* load_graph(char* name){
     // Tri les noeuds par ID, pour permettre une recherche binaire
     qsort(g->nodes, g->nb_nodes, sizeof(CSR_node), compare_nodes);
     int* tmp_count = calloc(n_nodes, sizeof(int));
+    if (!tmp_count) {
+        destroy_graph(g);
+        fclose(f_n);
+        fclose(f_a);
+        return NULL;
+    }
+
 
     // Premier lecture du fichier pour compter nombre voisins
     fgets(buff, sizeof(buff), f_a);
@@ -187,10 +199,10 @@ void afficher_graph(CSR_graph* g){
         else{
             //Exemple pour recuperer les autres voisins
             CSR_relation* voisin = get_voisin(g, g->nodes[i].id);
-            for(int i = 0; i<nb; i++){
+            for(int j = 0; j<nb; j++){
                 printf("  -> Voisin: ID %ld | Distance: %.2f\n",
-                        voisin[i].end_id, 
-                        voisin[i].distance);
+                        voisin[j].end_id, 
+                        voisin[j].distance);
             }
         }
         printf("--------------------------------------------------\n");
