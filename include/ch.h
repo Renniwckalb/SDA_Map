@@ -5,18 +5,6 @@
 #include "global_var.h"
 #include <stdbool.h>
 
-extern float *dist_forward;
-extern float *dist_backward;
-extern long int *ch_forward;
-extern long int *ch_backward;
-
-extern long int *ch_f;
-extern long int *ch_b;
-
-extern int *contracte;
-extern int *rank_ch;
-
-int estimate_shortcuts(int v_idx);
 void affect_rank();
 // -------------------------------------------------------
 // chemiin_CH()

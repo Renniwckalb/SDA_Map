@@ -334,27 +334,6 @@ void free_ch(){
     * Partie Structure CSR
     */
 
-int CSR_estimate_shortcuts(int v_idx) {
-    if (v_idx < 0 || v_idx >= g->nb_nodes) return 0;
-
-    int count = 0;
-    int start = g->offsets[v_idx];
-    int end   = g->offsets[v_idx + 1];
-    
-    for (int i = start; i < end; i++) {
-        int u_idx = find_node_index(g, g->all_edges[i].end_id);
-        if (u_idx == -1 || contracte[u_idx]) continue;
-
-        for (int j = i + 1; j < end; j++) {
-            int w_idx = find_node_index(g, g->all_edges[j].end_id);
-            
-            if (w_idx == -1 || contracte[w_idx]) continue;
-
-            count++;
-        }
-    }
-    return count;
-}
 void CSR_affect_rank() {
     rank_ch   = malloc(g->nb_nodes * sizeof(int));
     contracte = calloc(g->nb_nodes, sizeof(int));

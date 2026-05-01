@@ -8,16 +8,6 @@
 //h(n) : racine carre (carre(xb - xn) + carre(yb-yn))
 //graph: structure jsp comment expliquer autrement;
 // f(n) = g(n)+h(n)
-extern float *fl_dist;
-
-//les landmarks (point dans le graph)
-//west : x min , east : x max
-//sud : y min , nord : y max
-extern long int west , east;
-extern long int sud, nord;
-//une matrice qui stocke la distance entre les landmarks et les id du graph
-//0: west, 1:sud, 2:east et 3:nord
-extern float **landmark;
 
 
 //fonction pour retrouver le min/max  des  x et y

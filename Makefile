@@ -3,7 +3,7 @@ CFLAGS = -Wall -Wextra -Iinclude
 LDFLAGS = -lm
 
 SRC_DIR = src
-OBJ_DIR = test
+OBJ_DIR = obj
 INC_DIR = include
 
 # Sources communes (tout sauf les deux main)

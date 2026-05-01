@@ -6,7 +6,7 @@
 #define DEG_TO_M 111320.0f
 
 
-float *f_dist;
+float *tas_f_dist;
 
 //les fonctions
 
@@ -28,7 +28,7 @@ float hf_CSR(int id_start , int id_end) {
 
 
 //fonction pour mettre à jour les distances des voisins de y
-//et les f_dist
+//et les tas_f_dist
 void min_enfantt(int y,int end_index,heap *h){
     int taille = graph[y]->nb_relations;
     for (int i =0 ; i< taille; i++){
@@ -38,9 +38,9 @@ void min_enfantt(int y,int end_index,heap *h){
             float dist_yi = graph[y]->childs[i].distance;
             if(distances[y]+dist_yi < distances[voisin]){
                 distances[voisin] = distances[y]+dist_yi;
-                f_dist[voisin] = distances[y]+dist_yi + hf(voisin,end_index);
+                tas_f_dist[voisin] = distances[y]+dist_yi + hf(voisin,end_index);
                 chemin[voisin] = graph[y]->id;
-                ajouter_un(h, voisin, f_dist[voisin]);
+                ajouter_un(h, voisin, tas_f_dist[voisin]);
             }
         }
     }
@@ -51,13 +51,13 @@ void init_tas_astar (long int start_id, int e_id,  heap *h) {
     int  s_id = switch_id(start_id);
     for (int i =0; i< n ; i++){
         distances[i] = INFINITY;
-        f_dist[i] = INFINITY;
+        tas_f_dist[i] = INFINITY;
         chemin[i]=-1;
         visited[i]=0;
     }
     distances[s_id]=0;
     ajouter_un(h, s_id, 0.0f);
-    f_dist[s_id] = hf(s_id,e_id);
+    tas_f_dist[s_id] = hf(s_id,e_id);
     
 }
 
@@ -85,7 +85,7 @@ void tas_astar (long int start_id, long int end_id){
 void run_tas_astar_algo(long int start,long int end){
 
     //allocation de memoire
-    f_dist = malloc(n * sizeof(float));
+    tas_f_dist = malloc(n * sizeof(float));
 
     //application de astar
     tas_astar (start ,end );
@@ -104,7 +104,7 @@ void run_tas_astar_algo(long int start,long int end){
 }
 //libérer mémoire
 void free_tas_star(){
-    free(f_dist);
+    free(tas_f_dist);
 }
 
 
@@ -122,9 +122,9 @@ void CSR_min_enfantt(int y_idx,int end_index,heap *h){
             float new_dist = distances[y_idx] + voisins[i].distance;
             if(new_dist < distances[v_idx]){
                 distances[v_idx] = new_dist;
-                f_dist[v_idx] = new_dist + hf_CSR(v_idx,end_index);
+                tas_f_dist[v_idx] = new_dist + hf_CSR(v_idx,end_index);
                 chemin[v_idx] = g->nodes[y_idx].id;
-                ajouter_un(h, v_idx, f_dist[v_idx]);
+                ajouter_un(h, v_idx, tas_f_dist[v_idx]);
             }
         }
     }
@@ -134,13 +134,13 @@ void CSR_init_tas_astar (long int start_id, int e_id,heap *h){
     int s_idx = find_node_index(g, start_id);
     for (int i =0; i< g->nb_nodes ; i++){
         distances[i] =(float) INFINITY;
-        f_dist[i] = (float)INFINITY;
+        tas_f_dist[i] = (float)INFINITY;
         chemin[i]=-1;
         visited[i]=0;
     }
     distances[s_idx]= 0.0f;
     ajouter_un(h, s_idx, 0.0f);
-    f_dist[s_idx] = hf_CSR(s_idx,e_id);
+    tas_f_dist[s_idx] = hf_CSR(s_idx,e_id);
 }
 //fonction astar pour CSR
 void CSR_tas_astar (long int start_id, long int end_id){
@@ -164,7 +164,7 @@ void CSR_tas_astar (long int start_id, long int end_id){
 //fonction pour lancer l'algo astar CSR
 void CSR_run_tas_astar_algo(long int start,long int end){
     //allocation de memoire
-    f_dist = malloc(g->nb_nodes * sizeof(float));
+    tas_f_dist = malloc(g->nb_nodes * sizeof(float));
 
     //application de astar
     CSR_tas_astar (start ,end );

@@ -78,9 +78,12 @@ int main(){
     printf("--- PARTIE CSR ---\n");
     // Initialisation des variables globaux
     init_CSR_var(name);
+
     CSR_affect_rank();
     CSR_contraction_graph();
+    printf("test4\n");
     CSR_run_pre();
+    printf("test5\n");
 
 
     for(int i = 0; i<nb_key; i++){

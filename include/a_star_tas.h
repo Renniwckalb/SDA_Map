@@ -10,7 +10,6 @@
 //h(n) : racine carre (carre(xb - xn) + carre(yb-yn))
 //graph: structure jsp comment expliquer autrement;
 // f(n) = g(n)+h(n)
-extern float *f_dist;
 
 
 //les fonctions

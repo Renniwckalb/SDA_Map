@@ -6,13 +6,13 @@
 #include "algo_dji_tas.h"
 #include "ch_tas.h"
 
-float *dist_forward;
-float *dist_backward;
-long int *ch_forward;
-long int *ch_backward;
+float *tas_dist_forward;
+float *tas_dist_backward;
+long int *tas_ch_forward;
+long int *tas_ch_backward;
 
-int *contracte;
-int *rank_ch;
+int *tas_contracte;
+int *tas_rank_ch;
 
 // on va classer les noeuds en fonction de le nombre de relation
 void tas_affect_rank()
@@ -232,7 +232,7 @@ void tas_recherche_up(long int start_id)
     liberer_heap(h);
 }
 
-void tas_reconstruire_chemin(int jonction, long int *ch_forward, long int *ch_backward)
+void tas_reconstruire_chemin(int jonction, long int *tas_ch_forward, long int *tas_ch_backward)
 {
     // malloc au lieu de VLA
     long int *tmp  = malloc(n * sizeof(long int));
@@ -241,8 +241,8 @@ void tas_reconstruire_chemin(int jonction, long int *ch_forward, long int *ch_ba
     int taille = 0;
     int idx = jonction;
     tmp[taille++] = graph[idx]->id;
-    while (ch_forward[idx] != -1){
-        idx = switch_id(ch_forward[idx]);
+    while (tas_ch_forward[idx] != -1){
+        idx = switch_id(tas_ch_forward[idx]);
         if (idx == -1) break;
         tmp[taille++] = graph[idx]->id;
     }
@@ -253,8 +253,8 @@ void tas_reconstruire_chemin(int jonction, long int *ch_forward, long int *ch_ba
 
     int taille2 = 0;
     idx = jonction;
-    while (ch_backward[idx] != -1){
-        idx = switch_id(ch_backward[idx]);
+    while (tas_ch_backward[idx] != -1){
+        idx = switch_id(tas_ch_backward[idx]);
         if (idx == -1) break;
         tmp2[taille2++] = graph[idx]->id;
     }
@@ -271,30 +271,30 @@ void tas_reconstruire_chemin(int jonction, long int *ch_forward, long int *ch_ba
 /* Fonction principale CH :
 forward  depuis start
 backward depuis end
-jonction = noeud qui minimise dist_forward + dist_backward
+jonction = noeud qui minimise tas_dist_forward + tas_dist_backward
 affichage distance + chemin*/
 
 void tas_run_ch(long int start, long int end)
 {
-    float *dist_forward = malloc(n * sizeof(float));
-    float *dist_backward = malloc(n * sizeof(float));
-    long int *ch_forward = malloc(n * sizeof(long int));
-    long int *ch_backward = malloc(n * sizeof(long int));
+    float *tas_dist_forward = malloc(n * sizeof(float));
+    float *tas_dist_backward = malloc(n * sizeof(float));
+    long int *tas_ch_forward = malloc(n * sizeof(long int));
+    long int *tas_ch_backward = malloc(n * sizeof(long int));
 
     // FORWARD depuis start
     tas_recherche_up(start);
     for (int i = 0; i < n; i++)
     {
-        dist_forward[i] = distances[i];
-        ch_forward[i] = chemin[i];
+        tas_dist_forward[i] = distances[i];
+        tas_ch_forward[i] = chemin[i];
     }
 
     // BACKWARD depuis end (meme logique, montee vers rangs superieurs)
     tas_recherche_up(end);
     for (int i = 0; i < n; i++)
     {
-        dist_backward[i] = distances[i];
-        ch_backward[i] = chemin[i];
+        tas_dist_backward[i] = distances[i];
+        tas_ch_backward[i] = chemin[i];
     }
 
     // noeud atteint par les deux avec somme minimale
@@ -302,11 +302,11 @@ void tas_run_ch(long int start, long int end)
     int jonction = -1;
     for (int i = 0; i < n; i++)
     {
-        if (dist_forward[i] == (float)INFINITY)
+        if (tas_dist_forward[i] == (float)INFINITY)
             continue;
-        if (dist_backward[i] == (float)INFINITY)
+        if (tas_dist_backward[i] == (float)INFINITY)
             continue;
-        float total = dist_forward[i] + dist_backward[i];
+        float total = tas_dist_forward[i] + tas_dist_backward[i];
         if (total < meilleur)
         {
             meilleur = total;
@@ -325,14 +325,14 @@ void tas_run_ch(long int start, long int end)
         printf("Noeud jonction  : %ld (rank %d)\n",
         graph[jonction]->id, graph[jonction]->rank);
         printf("Itineraire : ");
-        tas_reconstruire_chemin(jonction,ch_forward, ch_backward);
+        tas_reconstruire_chemin(jonction,tas_ch_forward, tas_ch_backward);
     }
 }
 void free_tas_ch(){
-    if(dist_forward) { free(dist_forward); dist_forward = NULL; }
-    if(dist_backward) { free(dist_backward); dist_backward = NULL; }
-    if(ch_forward) { free(ch_forward); ch_forward = NULL; }
-    if(ch_backward) { free(ch_backward); ch_backward = NULL; }
+    if(tas_dist_forward) { free(tas_dist_forward); tas_dist_forward = NULL; }
+    if(tas_dist_backward) { free(tas_dist_backward); tas_dist_backward = NULL; }
+    if(tas_ch_forward) { free(tas_ch_forward); tas_ch_forward = NULL; }
+    if(tas_ch_backward) { free(tas_ch_backward); tas_ch_backward = NULL; }
 }
 
 
@@ -342,8 +342,8 @@ void free_tas_ch(){
 // on va classer les noeuds en fonction de le nombre de relation
 void CSR_tas_affect_rank()
 {
-    rank_ch   = malloc(g->nb_nodes * sizeof(int));
-    contracte = calloc(g->nb_nodes, sizeof(int));
+    tas_rank_ch   = malloc(g->nb_nodes * sizeof(int));
+    tas_contracte = calloc(g->nb_nodes, sizeof(int));
 
     int *importance = malloc(g->nb_nodes * sizeof(int));
     int *order      = malloc(g->nb_nodes * sizeof(int));
@@ -361,9 +361,9 @@ void CSR_tas_affect_rank()
             }
 
     for (int i = 0; i < g->nb_nodes; i++)
-        rank_ch[order[i]] = i;
+        tas_rank_ch[order[i]] = i;
     // DEBUG
-    printf("rank_ch[0]=%d rank_ch[%d]=%d\n", rank_ch[0], g->nb_nodes-1, rank_ch[g->nb_nodes-1]);
+    printf("tas_rank_ch[0]=%d tas_rank_ch[%d]=%d\n", tas_rank_ch[0], g->nb_nodes-1, tas_rank_ch[g->nb_nodes-1]);
     free(importance);
     free(order);
 }
@@ -407,7 +407,7 @@ void CSR_tas_chemiin_CH_CSR(long int start_id, long int end_id, int forbidden)
 
             if (voisin_idx == -1 || voisin_idx == forbidden)
                 continue;
-            if (contracte[voisin_idx])
+            if (tas_contracte[voisin_idx])
                 continue;
             // Note : il faudra ajouter l'attribut 'contracte' et 'rank' à votre structure CSR_node
             // ou utiliser un tableau externe pour ces données.
@@ -469,13 +469,13 @@ void CSR_tas_contraction_graph()
 
     int count = 0;
     for (int i = 0; i < g->nb_nodes; i++)
-        contracte[i] = 0;
+        tas_contracte[i] = 0;
 
     for (int i = 0; i < g->nb_nodes; i++)
     {
         for (int j = 0; j < g->nb_nodes; j++)
         {
-            if (rank_ch[j] != i)
+            if (tas_rank_ch[j] != i)
                 continue;
 
             int nb_v = get_nb_voisin(g, g->nodes[j].id);
@@ -484,13 +484,13 @@ void CSR_tas_contraction_graph()
             for (int l = 0; l < nb_v - 1; l++)
             {
                 int u_idx = find_node_index(g, voisins[l].end_id);
-                if (u_idx == -1 || contracte[u_idx])
+                if (u_idx == -1 || tas_contracte[u_idx])
                     continue;
 
                 for (int k = l + 1; k < nb_v; k++)
                 {
                     int w_idx = find_node_index(g, voisins[k].end_id);
-                    if (w_idx == -1 || contracte[w_idx])
+                    if (w_idx == -1 || tas_contracte[w_idx])
                         continue;
 
                     float dist_via_v = voisins[l].distance + voisins[k].distance;
@@ -510,7 +510,7 @@ void CSR_tas_contraction_graph()
                     }
                 }
             }
-            contracte[j] = 1;
+            tas_contracte[j] = 1;
             break;
         }
     }
@@ -551,8 +551,8 @@ void CSR_tas_recherche_up(long int start_id)
                 continue;
 
             // 4. Filtre CH : On ne monte que vers les rangs supérieurs
-            // Utilise votre tableau global rank_ch
-            if (rank_ch[v_idx] <= rank_ch[m])
+            // Utilise votre tableau global tas_rank_ch
+            if (tas_rank_ch[v_idx] <= tas_rank_ch[m])
                 continue;
 
             if (visited[v_idx])
@@ -572,7 +572,7 @@ void CSR_tas_recherche_up(long int start_id)
     liberer_heap(h);
 }
 
-void CSR_tas_reconstruire_chemin(int jonction, long int *ch_forward, long int *ch_backward)
+void CSR_tas_reconstruire_chemin(int jonction, long int *tas_ch_forward, long int *tas_ch_backward)
 {
     //malloc
     long int *tmp  = malloc(g->nb_nodes * sizeof(long int));
@@ -582,9 +582,9 @@ void CSR_tas_reconstruire_chemin(int jonction, long int *ch_forward, long int *c
 
     int idx = jonction;
     tmp[taille++] = g->nodes[idx].id;
-    while (ch_forward[idx] != -1)
+    while (tas_ch_forward[idx] != -1)
     {
-        idx = find_node_index(g, ch_forward[idx]);
+        idx = find_node_index(g, tas_ch_forward[idx]);
         if (idx == -1)
             break;
         tmp[taille++] = g->nodes[idx].id;
@@ -599,9 +599,9 @@ void CSR_tas_reconstruire_chemin(int jonction, long int *ch_forward, long int *c
     int taille2 = 0;
 
     idx = jonction;
-    while (ch_backward[idx] != -1)
+    while (tas_ch_backward[idx] != -1)
     {
-        idx = find_node_index(g, ch_backward[idx]);
+        idx = find_node_index(g, tas_ch_backward[idx]);
         if (idx == -1)
             break;
         tmp2[taille2++] = g->nodes[idx].id;
@@ -621,23 +621,23 @@ void CSR_tas_reconstruire_chemin(int jonction, long int *ch_forward, long int *c
 /* Fonction principale CH :
 forward  depuis start
 backward depuis end
-jonction = noeud qui minimise dist_forward + dist_backward
+jonction = noeud qui minimise tas_dist_forward + tas_dist_backward
 affichage distance + chemin*/
 
 void CSR_tas_run_ch(long int start, long int end)
 {
 
-    float *dist_forward  = malloc(g->nb_nodes * sizeof(float));
-    float *dist_backward = malloc(g->nb_nodes * sizeof(float));
-    long int *ch_forward  = malloc(g->nb_nodes * sizeof(long int));
-    long int *ch_backward = malloc(g->nb_nodes * sizeof(long int));
+    float *tas_dist_forward  = malloc(g->nb_nodes * sizeof(float));
+    float *tas_dist_backward = malloc(g->nb_nodes * sizeof(float));
+    long int *tas_ch_forward  = malloc(g->nb_nodes * sizeof(long int));
+    long int *tas_ch_backward = malloc(g->nb_nodes * sizeof(long int));
 
     // FORWARD
     CSR_tas_recherche_up(start);
     for (int i = 0; i < g->nb_nodes; i++)
     {
-        dist_forward[i] = distances[i];
-        ch_forward[i] = chemin[i];
+        tas_dist_forward[i] = distances[i];
+        tas_ch_forward[i] = chemin[i];
     }
     reset_var();
     // BACKWARD
@@ -645,8 +645,8 @@ void CSR_tas_run_ch(long int start, long int end)
 
     for (int i = 0; i < g->nb_nodes; i++)
     {
-        dist_backward[i] = distances[i];
-        ch_backward[i] = chemin[i];
+        tas_dist_backward[i] = distances[i];
+        tas_ch_backward[i] = chemin[i];
     }
 
     // jonction optimale
@@ -654,11 +654,11 @@ void CSR_tas_run_ch(long int start, long int end)
     int jonction = -1;
     for (int i = 0; i < g->nb_nodes; i++)
     {
-        if (dist_forward[i] == (float)INFINITY)
+        if (tas_dist_forward[i] == (float)INFINITY)
             continue;
-        if (dist_backward[i] == (float)INFINITY)
+        if (tas_dist_backward[i] == (float)INFINITY)
             continue;
-        float total = dist_forward[i] + dist_backward[i];
+        float total = tas_dist_forward[i] + tas_dist_backward[i];
         if (total < meilleur)
         {
             meilleur = total;
@@ -673,16 +673,16 @@ void CSR_tas_run_ch(long int start, long int end)
     {
         printf("--- Résultat CSR Tas CH ---\n");
         printf("Distance totale : %.2f\n", meilleur);
-        printf("Noeud jonction  : %ld (rank %d)\n", g->nodes[jonction].id, rank_ch[jonction]);
+        printf("Noeud jonction  : %ld (rank %d)\n", g->nodes[jonction].id, tas_rank_ch[jonction]);
         printf("Itineraire : ");
-        CSR_tas_reconstruire_chemin(jonction, ch_forward, ch_backward);
+        CSR_tas_reconstruire_chemin(jonction, tas_ch_forward, tas_ch_backward);
     }
 
 }
 
 void tas_ch_free(){
-    free(rank_ch);
-    rank_ch = NULL;
-    free(contracte);
-    contracte = NULL;
+    free(tas_rank_ch);
+    tas_rank_ch = NULL;
+    free(tas_contracte);
+    tas_contracte = NULL;
 }

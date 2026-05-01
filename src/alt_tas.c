@@ -2,16 +2,16 @@
 #include "global_var.h"
 #include "algo_dji_tas.h"
 #include "tas.h"
-float *fl_dist;
+float *tas_fl_dist;
 
 //les landmarks (point dans le graph)
-//west : x min , east : x max
-//sud : y min , nord : y max
-long int west , east;
-long int sud, nord;
+//tas_west : x min , tas_east : x max
+//tas_sud : y min , tas_nord : y max
+long int tas_west , tas_east;
+long int tas_sud, tas_nord;
 //une matrice qui stocke la distance entre les landmarks et les id du graph
-//0: west, 1:sud, 2:east et 3:nord
-float **landmark;
+//0: tas_west, 1:tas_sud, 2:tas_east et 3:tas_nord
+float **tas_landmark;
 
 //fonction pour retrouver le min/max des  x et y
 void tas_max_min(){
@@ -22,7 +22,7 @@ void tas_max_min(){
     float x_max = graph[0]->x;
     float y_max = graph[0]->y;
     //landmarks
-    west= east= sud = nord = graph[0]->id;
+    tas_west= tas_east= tas_sud = tas_nord = graph[0]->id;
     
     for(int i = 1; i<n;i++){
         if (graph[i] == NULL) {
@@ -31,22 +31,22 @@ void tas_max_min(){
         }
         if(x_min > graph[i]->x){
             x_min = graph[i]->x;
-            west = graph[i]->id;
+            tas_west = graph[i]->id;
         }
         if(y_min > graph[i]->y){
             y_min = graph[i]->y;
-            sud = graph[i]->id;
+            tas_sud = graph[i]->id;
         }
         if(x_max < graph[i]->x){
             x_max = graph[i]->x;
-            east = graph[i]->id;
+            tas_east = graph[i]->id;
         }
         if(y_max < graph[i]->y){
             y_max = graph[i]->y;
-            nord = graph[i]->id;
+            tas_nord = graph[i]->id;
         }
     }
-    printf("west=%ld east=%ld sud=%ld nord=%ld\n",west, east, sud, nord);
+    printf("tas_west=%ld tas_east=%ld tas_sud=%ld tas_nord=%ld\n",tas_west, tas_east, tas_sud, tas_nord);
 }
 
 //fonction de calcule et stockage de la distance entre point i et les landmarks
@@ -71,18 +71,18 @@ void tas_fill_landmark(long int lid,int l){
     liberer_heap(h);
 
     for (int j =0; j< n ; j++){
-        landmark[l][j] = distances[j];
+        tas_landmark[l][j] = distances[j];
     }
 }
-//fonction d'application de fill_landmark sur nos landmark
+//fonction d'application de fill_landmark sur nos tas_landmark
 void tas_dist_lmark(){
-    tas_fill_landmark(east, 0);
+    tas_fill_landmark(tas_east, 0);
     reset_var();
-    tas_fill_landmark(sud,  1);
+    tas_fill_landmark(tas_sud,  1);
     reset_var();
-    tas_fill_landmark(west, 2);
+    tas_fill_landmark(tas_west, 2);
     reset_var();
-    tas_fill_landmark(nord, 3);
+    tas_fill_landmark(tas_nord, 3);
 }
 
 void CSR_tas_fill_landmark(long int lid,int l) {
@@ -106,7 +106,7 @@ void CSR_tas_fill_landmark(long int lid,int l) {
     liberer_heap(h);
 
     for (int j = 0; j < g->nb_nodes; j++) {
-        landmark[l][j] = distances[j];
+        tas_landmark[l][j] = distances[j];
     }
 }
 
@@ -133,14 +133,14 @@ void CSR_tas_dist_lmark() {
 //h(v,t)=max |d(l,t) − d(l,v)|; l∈L
 //v: sommet courant
 //t : sommet d'arrivé
-//l : landmark
+//l : tas_landmark
 float tas_h_alt(int v , int t) {
     float max = 0.0f;
     for (int l = 0; l < 4; l++) {
-        // d(l,t) - d(l,v) : si le landmark est "derriere" v, borne inferieure sur dist(v,t)
-        float m1 = landmark[l][t] - landmark[l][v];
+        // d(l,t) - d(l,v) : si le tas_landmark est "derriere" v, borne inferieure sur dist(v,t)
+        float m1 = tas_landmark[l][t] - tas_landmark[l][v];
         // d(l,v) - d(l,t) : symetrique
-        float m2 = landmark[l][v] - landmark[l][t];
+        float m2 = tas_landmark[l][v] - tas_landmark[l][t];
 
         if (m1 > max) max = m1;
         if (m2 > max) max = m2;
@@ -149,7 +149,7 @@ float tas_h_alt(int v , int t) {
 }
 
 //fonction pour mettre à jour les distances des voisins de y
-//et les fl_dist
+//et les tas_fl_dist
 void min_enfantat(int y,int end_index,heap *h){
     int taille = graph[y]->nb_relations;
     for (int i =0 ; i< taille; i++){
@@ -159,9 +159,9 @@ void min_enfantat(int y,int end_index,heap *h){
             float dist_yi = graph[y]->childs[i].distance;
             if(distances[y]+dist_yi < distances[voisin]){
                 distances[voisin] = distances[y]+dist_yi;
-                fl_dist[voisin] = distances[y]+dist_yi + tas_h_alt(voisin,end_index);
+                tas_fl_dist[voisin] = distances[y]+dist_yi + tas_h_alt(voisin,end_index);
                 chemin[voisin] = graph[y]->id;
-                ajouter_un(h, voisin, fl_dist[voisin]);
+                ajouter_un(h, voisin, tas_fl_dist[voisin]);
             }
         }
     }
@@ -172,13 +172,13 @@ void init_tas_alt (long int start_id, int e_id,heap *h) {
     int  s_id = switch_id(start_id);
     for (int i =0; i< n ; i++){
         distances[i] = INFINITY;
-        fl_dist[i] = INFINITY;
+        tas_fl_dist[i] = INFINITY;
         chemin[i]=-1;
         visited[i]=0;
     }
     distances[s_id]=0.0f;
-    fl_dist[s_id] = tas_h_alt(s_id,e_id);
-    ajouter_un(h, s_id, fl_dist[s_id]);
+    tas_fl_dist[s_id] = tas_h_alt(s_id,e_id);
+    ajouter_un(h, s_id, tas_fl_dist[s_id]);
 }
 
 //fonction qui applique l'algorithme astar et retourne le chemin le plus courts
@@ -200,9 +200,9 @@ void tas_alt (long int start_id, long int end_id){
 }
 //fonction d'inisialisation de pretraitement
 void run_tas_pre(){
-    landmark = malloc(4 * sizeof(float*));
+    tas_landmark = malloc(4 * sizeof(float*));
     for (int i = 0; i < 4; i++){
-        landmark[i] = malloc(n * sizeof(float));
+        tas_landmark[i] = malloc(n * sizeof(float));
     }
     //application de alt
     tas_max_min();
@@ -212,7 +212,7 @@ void run_tas_pre(){
 //fonction pour lancer l'algo
 void run_tas_alt_algo(long int start,long int end){
     //allocation de memoire
-    fl_dist = malloc(n * sizeof(float));
+    tas_fl_dist = malloc(n * sizeof(float));
     tas_alt (start ,end );
     int end_index = switch_id(end);
     printf("--- Résultat ASTAR ALT ---\n");
@@ -227,14 +227,14 @@ void run_tas_alt_algo(long int start,long int end){
 }
 //libérer mémoire
 void free_tas_fl(){
-    free(fl_dist);
-    fl_dist = NULL;
+    free(tas_fl_dist);
+    tas_fl_dist = NULL;
 }
 void free_tas_alt(){
     for (int i = 0; i < 4; i++){
-        free(landmark[i]);
+        free(tas_landmark[i]);
     }
-    free(landmark);
+    free(tas_landmark);
 }
 //CSR fonctions
 
@@ -252,9 +252,9 @@ void CSR_min_enfantat(int y_idx,int end_index,heap *h){
             float new_dist = voisins[i].distance + distances[y_idx];
             if(new_dist < distances[v_idx]){
                 distances[v_idx] = new_dist;
-                fl_dist[v_idx] = new_dist + tas_h_alt(v_idx,end_index);
+                tas_fl_dist[v_idx] = new_dist + tas_h_alt(v_idx,end_index);
                 chemin[v_idx] = g->nodes[y_idx].id;
-                ajouter_un(h, v_idx, fl_dist[v_idx]);
+                ajouter_un(h, v_idx, tas_fl_dist[v_idx]);
             }
         }
     }
@@ -264,13 +264,13 @@ void CSR_init_tas_alt (long int start_id, int e_id,heap *h){
     int s_idx = find_node_index(g, start_id);
     for (int i =0; i< g->nb_nodes ; i++){
         distances[i] = (float)INFINITY;
-        fl_dist[i] = (float)INFINITY;
+        tas_fl_dist[i] = (float)INFINITY;
         chemin[i]=-1;
         visited[i]=0;
     }
     distances[s_idx]=0.0f;
-    fl_dist[s_idx] = tas_h_alt(s_idx,e_id);
-    ajouter_un(h, s_idx, fl_dist[s_idx]);
+    tas_fl_dist[s_idx] = tas_h_alt(s_idx,e_id);
+    ajouter_un(h, s_idx, tas_fl_dist[s_idx]);
 }
 //fonction alt pour CSR
 void CSR_tas_alt (long int start_id, long int end_id){
@@ -291,9 +291,9 @@ void CSR_tas_alt (long int start_id, long int end_id){
 }
 //fonction d'inisialisation de pretraitement pour CSR
 void CSR_run_tas_pre(){
-    landmark = malloc(4 * sizeof(float*));
+    tas_landmark = malloc(4 * sizeof(float*));
     for (int i = 0; i < 4; i++){
-        landmark[i] = malloc(g->nb_nodes * sizeof(float));
+        tas_landmark[i] = malloc(g->nb_nodes * sizeof(float));
     }
     //application de alt
     CSR_tas_dist_lmark();
@@ -301,7 +301,7 @@ void CSR_run_tas_pre(){
 //fonction pour lancer l'algo astar alt CSR
 void CSR_run_tas_alt_algo(long int start,long int end){
      //allocation de memoire
-    fl_dist = malloc(g->nb_nodes * sizeof(float));
+    tas_fl_dist = malloc(g->nb_nodes * sizeof(float));
     CSR_tas_alt(start ,end);
     int end_idx = find_node_index(g, end);
     printf("--- Résultat CSR ASTAR ALT ---\n");
