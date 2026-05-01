@@ -12,4 +12,3 @@ Puis lancez cette commande dans le meme repertoire pour les algos sans tas:
 ./main
 et lancez pour les algos avec tas:
 ./tas_main
-

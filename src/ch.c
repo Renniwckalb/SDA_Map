@@ -731,3 +731,55 @@ void CSR_full_cleanup_ch()
     /* sc_list est libere dans sc_flush, mais par securite : */
     if (sc_list)   { free(sc_list);   sc_list   = NULL; sc_count = 0; sc_cap = 0; }
 }
+
+void convert_dynamic_to_csr()
+{
+    printf("[INFO] Conversion du graphe dynamique contracte vers CSR...\n");
+
+    // 1. Compter le nombre total d'arêtes (incluant les raccourcis)
+    int n_edges = 0;
+    for (int i = 0; i < n; i++) {
+        n_edges += graph[i]->nb_relations;
+    }
+
+    // 2. Initialiser le graphe CSR 
+    // g est assumé être la variable globale de type CSR_graph*
+    if (g != NULL) destroy_graph(g);
+    g = init_graph(n, n_edges);
+
+    // Allouer les tableaux annexes pour la recherche CH CSR
+    if (!rank_ch) rank_ch = malloc(n * sizeof(int));
+    if (!contracte) contracte = calloc(n, sizeof(int)); // Gardé pour la compatibilité mémoire
+
+    // 3. Copier les noeuds
+    for (int i = 0; i < n; i++) {
+        g->nodes[i].id = graph[i]->id;
+        g->nodes[i].x = graph[i]->x;
+        g->nodes[i].y = graph[i]->y;
+    }
+
+    // IMPORTANT : On trie les noeuds par ID pour que find_node_index() fonctionne
+    qsort(g->nodes, n, sizeof(CSR_node), compare_nodes);
+
+    // 4. Calculer les offsets et copier les arêtes
+    int current_offset = 0;
+    for (int i = 0; i < n; i++) {
+        g->offsets[i] = current_offset;
+
+        // Retrouver l'index d'origine dans le graphe dynamique
+        int dyn_idx = switch_id(g->nodes[i].id);
+
+        // Synchroniser le rang CH pour ce noeud
+        rank_ch[i] = graph[dyn_idx]->rank;
+
+        // Copier toutes les arêtes (arêtes de base + raccourcis CH)
+        for (int j = 0; j < graph[dyn_idx]->nb_relations; j++) {
+            g->all_edges[current_offset].end_id = graph[dyn_idx]->childs[j].end_id;
+            g->all_edges[current_offset].distance = graph[dyn_idx]->childs[j].distance;
+            current_offset++;
+        }
+    }
+    g->offsets[n] = current_offset;
+
+    printf("[INFO] Conversion CSR terminee (%d noeuds, %d aretes).\n", n, n_edges);
+}

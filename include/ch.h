@@ -89,4 +89,5 @@ void CSR_free_ch();
 // Liberation complete : free_ch + rank_ch + contracte.
 void CSR_full_cleanup_ch();
 
+void convert_dynamic_to_csr();
 #endif

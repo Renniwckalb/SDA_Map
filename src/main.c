@@ -69,7 +69,7 @@ int main(){
         printf("======================\n");
     }
     free_alt();
-    free_var();
+    reset_var();
 
     /*
     * Partie Structure CSR
@@ -77,14 +77,8 @@ int main(){
 
     printf("--- PARTIE CSR ---\n");
     // Initialisation des variables globaux
-    init_CSR_var(name);
-
-    CSR_affect_rank();
-    CSR_contraction_graph();
-    printf("test4\n");
+    convert_dynamic_to_csr();
     CSR_run_pre();
-    printf("test5\n");
-
 
     for(int i = 0; i<nb_key; i++){
         printf("fait5");
